@@ -3,6 +3,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
+using Serilog;
 using Silk.NET.Maths;
 using System;
 using System.Collections.Generic;
@@ -95,7 +96,6 @@ public unsafe class VRSession(
             return;
         }
         gameModifier.HideHeadMesh();
-        boneSync.ApplyRemote();
 
         if (renderStrategy.VRSessionData is not VRSessionData phase)
         {
@@ -132,7 +132,19 @@ public unsafe class VRSession(
         {
             gameModifier.RotateHead(hmd, headYaw);
         }
-        boneSync.Capture();
+    }
+
+    public void UpdateFinalSkeleton()
+    {
+        try
+        {
+            boneSync.Capture();
+            boneSync.ApplyRemote();
+        }
+        catch (Exception ex)
+        {
+            Plugin.EarlyLogger.Error(ex, "Deformer in Render-Hook failed.");
+        }
     }
 
     private bool EnableMotionTracking()

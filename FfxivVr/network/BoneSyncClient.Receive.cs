@@ -2,7 +2,6 @@ using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Render;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using FFXIVClientStructs.Havok.Animation.Rig;
-using Serilog;
 using System;
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
@@ -12,7 +11,6 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Text;
 using System.Threading;
-using TerraFX.Interop.Windows;
 
 namespace FfxivVR;
 

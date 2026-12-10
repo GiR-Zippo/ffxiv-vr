@@ -220,6 +220,14 @@ public unsafe class VRLifecycle(
         }
     }
 
+    internal void UpdateFinalSkeleton()
+    {
+        lock (this)
+        {
+            RunningSession?.UpdateFinalSkeleton();
+        }
+    }
+
     internal void OnStartUI()
     {
         lock (this)

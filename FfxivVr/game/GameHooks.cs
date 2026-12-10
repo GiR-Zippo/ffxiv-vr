@@ -70,6 +70,7 @@ public unsafe class GameHooks(
         InitializeHook(RenderThreadSetRenderTargetHook, nameof(RenderThreadSetRenderTargetHook));
         InitializeHook(ExecuteCommandsHook, nameof(ExecuteCommandsHook));
         InitializeHook(RenderSkeletonListHook, nameof(RenderSkeletonListHook));
+        InitializeHook(RenderSkeletonFinalHook, nameof(RenderSkeletonFinalHook));
         InitializeHook(ProcessUICommandsAltHook, nameof(ProcessUICommandsAltHook));
         var loadMethod = Service<Dalamud.Dalamud>.Get().StartInfo.LoadMethod;
         if (loadMethod != LoadMethod.Entrypoint)
@@ -224,6 +225,19 @@ public unsafe class GameHooks(
         exceptionHandler.FaultBarrier(() =>
         {
             vrLifecycle.UpdateVisibility();
+        });
+    }
+
+    private delegate void RenderSkeletonFinalDelegate(nint a1, nint a2, nint a3, int a4);
+    [Signature("E8 ?? ?? ?? ?? 48 81 C3 ?? ?? ?? ?? BF ?? ?? ?? ?? 33 ED", DetourName = nameof(RenderSkeletonFinalDetour))]
+    private Hook<RenderSkeletonFinalDelegate>? RenderSkeletonFinalHook = null;
+
+    private unsafe void RenderSkeletonFinalDetour(nint a1, nint a2, nint a3, int a4)
+    {
+        RenderSkeletonFinalHook!.Original(a1, a2, a3, a4);
+        exceptionHandler.FaultBarrier(() =>
+        {
+            vrLifecycle.UpdateFinalSkeleton();
         });
     }
 
