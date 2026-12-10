@@ -442,37 +442,6 @@ public unsafe partial class BoneSyncClient(Configuration configuration, GameStat
         }
     }
 
-    private void DrainLoop(CancellationToken token)
-    {
-        var buf = new byte[65536];
-        while (!token.IsCancellationRequested && running)
-        {
-            var s = stream;
-            if (s == null)
-            {
-                Thread.Sleep(50);
-                continue;
-            }
-            try
-            {
-                if (s.Read(buf, 0, buf.Length) <= 0)
-                {
-                    Disconnect();
-                    Thread.Sleep(250);
-                }
-            }
-            catch
-            {
-                if (token.IsCancellationRequested || !running)
-                {
-                    break;
-                }
-                Disconnect();
-                Thread.Sleep(250);
-            }
-        }
-    }
-
     private static byte[] BuildHeartbeat(Presence p)
     {
         var payload = new byte[12];
