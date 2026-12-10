@@ -36,7 +36,8 @@ public unsafe class VRSession(
     Debugging debugging,
     ITargetManager targetManager,
     NameplateModifier nameplateModifier,
-    HeadReference headReference
+    HeadReference headReference,
+    BoneSyncClient boneSync
 )
 {
     public void Initialize()
@@ -94,6 +95,7 @@ public unsafe class VRSession(
             return;
         }
         gameModifier.HideHeadMesh();
+        boneSync.ApplyRemote();
 
         if (renderStrategy.VRSessionData is not VRSessionData phase)
         {
@@ -130,6 +132,7 @@ public unsafe class VRSession(
         {
             gameModifier.RotateHead(hmd, headYaw);
         }
+        boneSync.Capture();
     }
 
     private bool EnableMotionTracking()

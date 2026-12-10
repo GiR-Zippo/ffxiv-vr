@@ -137,6 +137,7 @@ public unsafe class AppFactory
         builder.Services.AddScoped<FirstPersonManager>();
         builder.Services.AddScoped<FirstPersonManager>();
         builder.Services.AddScoped<HeadReference>();
+        builder.Services.AddScoped<BoneSyncClient>();
         return builder.Build();
     }
 

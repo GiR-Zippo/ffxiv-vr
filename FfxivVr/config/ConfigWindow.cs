@@ -41,6 +41,7 @@ public class ConfigWindow : Window
             Tuple.Create("Third Person", ThirdPersonTab),
             Tuple.Create("Game Config", RenderGameConfig),
             Tuple.Create("VMC Settings", VMCTab),
+            Tuple.Create("Network", NetworkTab),
             Tuple.Create("Advanced", AdvancedTab),
         ];
     }
@@ -112,6 +113,18 @@ public class ConfigWindow : Window
         ImGui.NewLine();
         Checkbox("Limit head camera", ref config.LimitHeadCamera, "Stops the camera from moving back into the head when you lean back.");
         ImGui.SliderFloat("Head back limit", ref config.HeadBackLimit, -1.0f, 1.0f);
+    }
+
+    private void NetworkTab()
+    {
+        Checkbox("Bone sync", ref config.BoneSyncEnabled, "Sends your final skeleton pose to a bone sync server (TCP).");
+        ImGui.InputText("Bone sync host", ref config.BoneSyncHost, 64);
+        ImGui.InputInt("Bone sync port", ref config.BoneSyncPort);
+        ImGui.SliderFloat("Bone sync rate (Hz)", ref config.BoneSyncRate, 5f, 60f);
+
+        Checkbox("Bone sync receive", ref config.BoneSyncReceive, "Applies received poses to other players nearby.");
+        ImGui.SliderFloat("Bone sync max distance", ref config.BoneSyncMaxDistance, 5f, 100f);
+        ImGui.SliderFloat("Bone sync blend", ref config.BoneSyncBlend, 0f, 1f);
     }
 
     private void UITab()

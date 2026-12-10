@@ -112,6 +112,17 @@ public class Configuration : IPluginConfiguration
     [NonSerialized] public bool CalibrateNeck = false;
     #endregion
 
+    #region NetworkClient
+    public bool BoneSyncEnabled = false;
+    public string BoneSyncHost = "127.0.0.1";
+    public int BoneSyncPort = 40000;
+    public float BoneSyncRate = 30f;
+    public float BoneSyncHeartbeat = 2f;
+    public bool BoneSyncReceive = true;
+    public float BoneSyncMaxDistance = 50f;
+    public float BoneSyncBlend = 1f;
+    #endregion
+
     public uint? GetVRGameSetting(string id)
     {
         if (VRGameSettings.ContainsKey(id))
