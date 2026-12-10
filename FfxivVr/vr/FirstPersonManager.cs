@@ -1,6 +1,7 @@
 using Dalamud.Game.Config;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using System;
+using System.Numerics;
 
 namespace FfxivVR;
 
@@ -147,6 +148,8 @@ public unsafe class FirstPersonManager(
     }
     private float? offset = null;
     private float? lastRotation = null;
+    private Vector3? lastPosition;
+    private int movingFrames = 0;
     // Test both WASD and controller joystick, they behave differently
     // Test UI rotation
     public void UpdateRotation(float yaw)
@@ -166,7 +169,11 @@ public unsafe class FirstPersonManager(
                 offset += delta;
             }
             var headYaw = yaw + off + MathF.PI;
-            if (configuration.EnableVmcHead)
+            var p = character->Position;
+            var moved = lastPosition is { } lp && ((Vector3)p - lp).LengthSquared() > 0.0001f;
+            lastPosition = p;
+            movingFrames = moved ? 15 : Math.Max(0, movingFrames - 1);
+            if (configuration.EnableVmcHead && movingFrames == 0)
             {
                 var limit = float.DegreesToRadians(configuration.VmcBodyYawLimit);
                 var diff = Wrap(headYaw - character->Rotation);
