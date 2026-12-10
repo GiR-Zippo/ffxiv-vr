@@ -40,6 +40,7 @@ public class ConfigWindow : Window
             Tuple.Create("First Person", FirstPersonTab),
             Tuple.Create("Third Person", ThirdPersonTab),
             Tuple.Create("Game Config", RenderGameConfig),
+            Tuple.Create("VMC Settings", VMCTab),
             Tuple.Create("Advanced", AdvancedTab),
         ];
     }
@@ -87,15 +88,20 @@ public class ConfigWindow : Window
         Checkbox("Enable hand tracking", ref config.HandTracking, "Uses your headsets hand tracking to control your characters hands and fingers, not all headsets are supported.");
         Checkbox("Enable controller tracking", ref config.ControllerTracking, "Uses the VR controllers to control your characters hands.");
         Checkbox("Enable body tracking", ref config.BodyTracking, "Use upper body tracking data to control your character's upper body, not all headsets are supported.");
+    }
 
-        ImGui.NewLine();
+    private void VMCTab()
+    {
+        Checkbox("Enable VMC head", ref config.EnableVmcHead, "Master switch for head rotation, visible head and VMC style first person.");
         Checkbox("Head follows HMD", ref config.HeadFollowsHmd, "Rotates the head bone with the headset, in every first person style.");
         Checkbox("Show head", ref config.ShowHeadInFirstPerson, "Keeps the head visible in first person, in every first person style.");
         ImGui.SliderFloat("VMC body yaw limit", ref config.VmcBodyYawLimit, 0f, 180f);
         Checkbox("Calibrate neck", ref config.CalibrateNeck, "Look straight ahead, character idle and facing the same way, then tick once.");
-        ImGui.SliderFloat("Neck fix yaw", ref config.NeckFixYaw, -180f, 180f);
-        ImGui.SliderFloat("Neck fix pitch", ref config.NeckFixPitch, -180f, 180f);
-        ImGui.SliderFloat("Neck fix roll", ref config.NeckFixRoll, -180f, 180f);
+
+        ImGui.NewLine();
+        Checkbox("Body lean", ref config.BodyLean, "Bends the upper body when you lean forward.");
+        ImGui.SliderFloat("Lean torso length", ref config.LeanTorsoLength, 0.2f, 1f);
+        ImGui.SliderFloat("Lean amount", ref config.LeanAmount, -2f, 2f);
 
         ImGui.NewLine();
         var style = config.FirstPersonStyleMode;
@@ -103,6 +109,9 @@ public class ConfigWindow : Window
         ImGui.SliderFloat("VMC forward", ref config.VmcForwardOffset, -0.3f, 0.5f);
         ImGui.SliderFloat("VMC up", ref config.VmcUpOffset, -0.3f, 0.5f);
         ImGui.SliderFloat("VMC side", ref config.VmcSideOffset, -0.3f, 0.3f);
+        ImGui.NewLine();
+        Checkbox("Limit head camera", ref config.LimitHeadCamera, "Stops the camera from moving back into the head when you lean back.");
+        ImGui.SliderFloat("Head back limit", ref config.HeadBackLimit, -1.0f, 1.0f);
     }
 
     private void UITab()
@@ -134,6 +143,8 @@ public class ConfigWindow : Window
             vrStartStop.ToggleVR();
         }
         Checkbox("Start VR at game launch if headset is available", ref config.StartVRAtBoot);
+        Checkbox("Keep mouse in game window", ref config.CaptureMouse, "Confines the mouse to the game window while a mouse button is held (camera drag).");
+        Checkbox("Always keep mouse in game window", ref config.CaptureMouseAlways, "Confines the mouse at all times. Blocks ImGui windows outside the game window.");
         Checkbox("Keep game window always on top", ref config.WindowAlwaysOnTop);
         Checkbox("Remove game window borders", ref config.WindowBorderless, "Removes the game window's borders and prevents resizing while VR is running (Requires VR restart).");
         Checkbox("Use new renderer (beta)", ref config.UseSinglePassRender, "Faster, with better sync between the two eyes, but still in beta so there are some graphical glitches (Requires VR restart).");

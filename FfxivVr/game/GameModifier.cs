@@ -3,6 +3,7 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using Silk.NET.Maths;
+using System;
 using System.Collections.Generic;
 
 namespace FfxivVR;
@@ -91,18 +92,38 @@ public unsafe class GameModifier(
         return skeletonModifier.GetHeadPosition(skeleton);
     }
 
+    private static readonly Quaternion<float> DefaultNeckFix = MathFactory.YRotation(MathF.PI);
+
     internal void RotateHead(Quaternion<float> hmd, float cameraYRotation)
     {
         var cb = gameState.GetCharacterBase();
         if (cb == null) return;
         var skeleton = cb->Skeleton;
-        var fix = Quaternion<float>.CreateFromYawPitchRoll(
-            float.DegreesToRadians(configuration.NeckFixYaw),
-            float.DegreesToRadians(configuration.NeckFixPitch),
-            float.DegreesToRadians(configuration.NeckFixRoll));
+        var fix = configuration.NeckFix is { Length: 4 } n ? new Quaternion<float>(n[0], n[1], n[2], n[3]) : DefaultNeckFix;
         var calibrate = configuration.CalibrateNeck;
         configuration.CalibrateNeck = false;
-        skeletonModifier.RotateNeck(skeleton, hmd, MathFactory.YRotation(cameraYRotation) / skeleton->Transform.Rotation.ToQuaternion(), fix, calibrate);
+        var rotation = MathFactory.YRotation(cameraYRotation) / skeleton->Transform.Rotation.ToQuaternion();
+        if (skeletonModifier.RotateNeck(skeleton, hmd, rotation, fix, calibrate) is { } q)
+        {
+            configuration.NeckFix = [q.X, q.Y, q.Z, q.W];
+            configuration.Save();
+        }
+    }
+
+    private Vector2D<float>? leanOrigin;
+
+    internal void LeanBody(Vector3D<float> position, Quaternion<float> orientation, float cameraYRotation, Vector2D<float> origin)
+    {
+        var cb = gameState.GetCharacterBase();
+        if (cb == null) return;
+        var skeleton = cb->Skeleton;
+        var yaw = orientation.GetYaw();
+        var p = new Vector2D<float>(position.X, position.Z);
+        var forward = new Vector2D<float>(-MathF.Sin(yaw), -MathF.Cos(yaw));
+        var d = Vector2D.Dot(p - origin, forward);
+        var angle = MathF.Asin(Math.Clamp(d / configuration.LeanTorsoLength, -0.9f, 0.9f)) * configuration.LeanAmount;
+        var right = new Vector3D<float>(MathF.Cos(yaw), 0, -MathF.Sin(yaw));
+        skeletonModifier.LeanSpine(skeleton, MathFactory.YRotation(cameraYRotation) / skeleton->Transform.Rotation.ToQuaternion(), right, -angle);
     }
 
     internal float? GetBodyYRotation()

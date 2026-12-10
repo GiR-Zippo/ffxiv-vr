@@ -35,7 +35,8 @@ public unsafe class VRSession(
     FirstPersonManager firstPersonManager,
     Debugging debugging,
     ITargetManager targetManager,
-    NameplateModifier nameplateModifier
+    NameplateModifier nameplateModifier,
+    HeadReference headReference
 )
 {
     public void Initialize()
@@ -98,28 +99,36 @@ public unsafe class VRSession(
         {
             return;
         }
-
         var gameCamera = phase.GetGameCamera(vrCamera.CreateGameCamera);
         if (gameCamera == null)
         {
             return;
         }
 
+        var bodyTracked = configuration.BodyTracking && phase.VRInputData.HasBodyData();
+        var c = vrCamera.ComputeCenterView(phase.Views[Eye.Left.ToIndex()], phase.Views[Eye.Right.ToIndex()]);
+        var hmd = c.Pose.Orientation.ToQuaternion();
+        var headYaw = firstPersonManager.IsFirstPerson
+            ? gameCamera.GetYRotation()
+            : (gameModifier.GetBodyYRotation() ?? gameCamera.GetYRotation());
+        var applyHead = firstPersonManager.HeadFollowsHmd && !bodyTracked;
+
+        var eyeCenter = (phase.Views[Eye.Left.ToIndex()].Pose.Position.ToVector3D() + phase.Views[Eye.Right.ToIndex()].Pose.Position.ToVector3D()) / 2 / configuration.WorldScale;
+        if (applyHead)
+        {
+            headReference.Update(eyeCenter, configuration.CalibrateNeck);
+        }
+        if (applyHead && configuration.BodyLean && headReference.Origin is { } origin)
+        {
+            gameModifier.LeanBody(eyeCenter, hmd, headYaw, origin);
+        }
         if (EnableMotionTracking())
         {
-            gameModifier.UpdateMotionControls(
-                phase.VRInputData,
-                vrSystem.RuntimeAdjustments,
-                gameCamera.GetYRotation());
+            gameModifier.UpdateMotionControls(phase.VRInputData, vrSystem.RuntimeAdjustments, gameCamera.GetYRotation());
         }
-
-        if (firstPersonManager.HeadFollowsHmd && !(configuration.BodyTracking && phase.VRInputData.HasBodyData()))
+        if (applyHead)
         {
-            var c = vrCamera.ComputeCenterView(phase.Views[Eye.Left.ToIndex()], phase.Views[Eye.Right.ToIndex()]);
-            var headYaw = firstPersonManager.IsFirstPerson
-                ? gameCamera.GetYRotation()
-                : (gameModifier.GetBodyYRotation() ?? gameCamera.GetYRotation());
-            gameModifier.RotateHead(c.Pose.Orientation.ToQuaternion(), headYaw);
+            gameModifier.RotateHead(hmd, headYaw);
         }
     }
 
@@ -147,6 +156,7 @@ public unsafe class VRSession(
     {
         var ticks = gameClock.MarkFrame();
         firstPersonManager.Update();
+        resolutionManager.UpdateMouseCapture();
         return ticks;
     }
 
@@ -167,6 +177,8 @@ public unsafe class VRSession(
         var localSpaceHeight = configuration.MatchFloorPosition ? vrSpace.GetLocalSpaceHeight(predictedTime) : null;
         var inputData = vrInputService.PollInput(predictedTime);
         VRCameraMode cameraType = vrCamera.GetVRCameraType(localSpaceHeight, configuration.BodyTracking && inputData.HasBodyData());
+        if (firstPersonManager.ShowHead && configuration.LimitHeadCamera)
+            cameraType.HeadCorrection = vrCamera.ComputeHeadCorrection(views[Eye.Left.ToIndex()], views[Eye.Right.ToIndex()]);
         vrUI.Update(views[0], ticks);
 
         renderStrategy.PrepareCameraPhase(views, inputData, cameraType);

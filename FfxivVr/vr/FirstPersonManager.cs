@@ -37,9 +37,9 @@ public unsafe class FirstPersonManager(
         conditions->Jumping61; // Gold Saucer juming fountains
     }
     public bool IsFirstPerson { get; private set; } = false;
-    public bool UseVmcStyle => IsFirstPerson && configuration.FirstPersonStyleMode == 1;
-    public bool HeadFollowsHmd => configuration.HeadFollowsHmd || UseVmcStyle;
-    public bool ShowHead => IsFirstPerson && (configuration.ShowHeadInFirstPerson || UseVmcStyle);
+    public bool UseVmcStyle => configuration.EnableVmcHead && IsFirstPerson && configuration.FirstPersonStyleMode == (int)Configuration.FirstPersonStyle.Vmc;
+    public bool HeadFollowsHmd => configuration.EnableVmcHead;
+    public bool ShowHead => configuration.EnableVmcHead && IsFirstPerson && (configuration.ShowHeadInFirstPerson || UseVmcStyle);
 
     private bool? WasInCombat = null;
     public void Update()
@@ -166,7 +166,7 @@ public unsafe class FirstPersonManager(
                 offset += delta;
             }
             var headYaw = yaw + off + MathF.PI;
-            if (UseVmcStyle)
+            if (configuration.EnableVmcHead)
             {
                 var limit = float.DegreesToRadians(configuration.VmcBodyYawLimit);
                 var diff = Wrap(headYaw - character->Rotation);

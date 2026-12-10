@@ -19,7 +19,8 @@ public class Configuration : IPluginConfiguration
     public bool EnableStandardMovementInFirstPerson = true;
     public bool StartVRAtBoot = false;
     public bool FitWindowOnScreen = true;
-
+    public bool CaptureMouse = true;
+    public bool CaptureMouseAlways = false;
     public bool HandTracking = false;
     public bool BodyTracking = false;
     public bool ControllerTracking = false;
@@ -83,14 +84,32 @@ public class Configuration : IPluginConfiguration
 
     public bool EnableDebug = false;
 
-    #region FPV Settings
-    public int FirstPersonStyleMode = 0;
-    public float VmcSideOffset = 0f, VmcUpOffset = 0.1f, VmcForwardOffset = 0.12f;
+    #region VMC Head
+    public enum FirstPersonStyle
+    {
+        Default = 0,
+        Vmc = 1,
+    }
+
+    public bool EnableVmcHead = false;
+    public int FirstPersonStyleMode = (int)FirstPersonStyle.Default;
     public bool HeadFollowsHmd = false;
     public bool ShowHeadInFirstPerson = false;
+    public bool BodyLean = false;
+
+    public bool LimitHeadCamera = true;
+    public float HeadBackLimit = 0.1f;
+
+    public float VmcSideOffset = 0f;
+    public float VmcUpOffset = 0.1f;
+    public float VmcForwardOffset = 0.12f;
     public float VmcBodyYawLimit = 60f;
-    public bool CalibrateNeck = false;
-    public float NeckFixYaw = 180f, NeckFixPitch = 0f, NeckFixRoll = 0f;
+    public float LeanTorsoLength = 0.45f;
+    public float LeanAmount = 1f;
+
+    public float[]? NeckFix = null;
+
+    [NonSerialized] public bool CalibrateNeck = false;
     #endregion
 
     public uint? GetVRGameSetting(string id)

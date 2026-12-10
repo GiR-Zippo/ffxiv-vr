@@ -19,7 +19,6 @@ class ResizeState
     public Vector2D<uint> RenderResolution;
     public Vector2D<uint> OriginalRenderResolution;
     public nint? OriginalStyle;
-
     public ResizeState(Rectangle<int> originalWindow, Rectangle<int> clientRectangle, Vector2D<uint> renderResolution, Vector2D<uint> originalRenderResolution, nint? originalStyle)
     {
         OriginalWindow = originalWindow;
@@ -43,6 +42,7 @@ public unsafe class ResolutionManager : IDisposable
     private ulong DisableSetCursorPosAddr = 0;
     private ulong DisableSetCursorPosOrig = 0;
     private ulong DisableSetCursorPosOverride = 0x05C6909090909090;
+    private bool cursorClipped = false;
 
     private const string g_DisableSetCursorPosAddr = "FF ?? ?? ?? ?? 00 C6 05 ?? ?? ?? ?? 00 0F B6 43 38";
     public ResolutionManager(Logger logger, Configuration configuration, ISigScanner sigScanner)
@@ -278,8 +278,41 @@ public unsafe class ResolutionManager : IDisposable
         return null;
     }
 
+    internal void UpdateMouseCapture()
+    {
+        if (resizeState is not ResizeState state || !configuration.CaptureMouse)
+        {
+            ReleaseMouse();
+            return;
+        }
+        if (PInvoke.GetForegroundWindow() != GetGameWindowHandle())
+        {
+            ReleaseMouse();
+            return;
+        }
+        var dragging = PInvoke.GetAsyncKeyState(0x01) < 0 || PInvoke.GetAsyncKeyState(0x02) < 0;
+        if (!dragging && !configuration.CaptureMouseAlways)
+        {
+            ReleaseMouse();
+            return;
+        }
+        var area = state.ClientArea;
+        var rect = new RECT { left = area.Origin.X, top = area.Origin.Y, right = area.Max.X, bottom = area.Max.Y };
+        PInvoke.ClipCursor(&rect);
+        cursorClipped = true;
+    }
+
+    private void ReleaseMouse()
+    {
+        if (!cursorClipped) return;
+        PInvoke.ClipCursor((RECT*)null);
+        cursorClipped = false;
+    }
+
+
     public void Dispose()
     {
+        ReleaseMouse();
         RevertResolution();
     }
 

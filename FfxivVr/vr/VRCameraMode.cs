@@ -25,6 +25,7 @@ public class GameCamera(Vector3D<float> position, Vector3D<float> lookAt, Vector
 // Gets the origin view position of the VR camera, VR view offsets are applied afterwards
 public abstract class VRCameraMode
 {
+    public Vector3D<float> HeadCorrection { get; set; } = Vector3D<float>.Zero;
 
     public abstract Vector3D<float> GetCameraPosition(GameCamera gameCamera);
 

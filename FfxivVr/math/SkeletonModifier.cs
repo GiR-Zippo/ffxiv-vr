@@ -154,19 +154,37 @@ public unsafe class SkeletonModifier(
 
     public Quaternion<float>? CalibratedNeckFix;
 
-    public void RotateNeck(Skeleton* skeleton, Quaternion<float> hmd, Quaternion<float> skeletonRotation, Quaternion<float> fix, bool calibrate)
+    public Quaternion<float>? RotateNeck(Skeleton* skeleton, Quaternion<float> hmd, Quaternion<float> skeletonRotation, Quaternion<float> fix, bool calibrate)
+    {
+        var pose = GetPose(skeleton);
+        if (pose == null || GetSkeletonStructure(skeleton) is not { } structure) return null;
+        if (structure.GetBone(HumanBones.Neck) is not Bone neck) return null;
+        var global = neck.GetModelTransforms(pose)->Rotation.ToQuaternion();
+        var local = neck.GetLocalTransforms(pose);
+        Quaternion<float>? calibrated = null;
+        if (calibrate)
+        {
+            fix = Quaternion<float>.Inverse(skeletonRotation * hmd) * global;
+            calibrated = fix;
+        }
+        local->Rotation = (local->Rotation.ToQuaternion() * Quaternion<float>.Inverse(global) * skeletonRotation * hmd * fix).ToQuaternion();
+        return calibrated;
+    }
+
+    public void LeanSpine(Skeleton* skeleton, Quaternion<float> skeletonRotation, Vector3D<float> rightAxis, float angle)
     {
         var pose = GetPose(skeleton);
         if (pose == null || GetSkeletonStructure(skeleton) is not { } structure) return;
-        if (structure.GetBone(HumanBones.Neck) is not Bone neck) return;
-        var global = neck.GetModelTransforms(pose)->Rotation.ToQuaternion();
-        var local = neck.GetLocalTransforms(pose);
-        if (calibrate)
+        var axis = Vector3D.Transform(rightAxis, skeletonRotation);
+        (string name, float weight)[] spine = [(HumanBones.SpineA, 0.3f), (HumanBones.SpineB, 0.4f), (HumanBones.SpineC, 0.3f)];
+        foreach (var (name, weight) in spine)
         {
-            CalibratedNeckFix = Quaternion<float>.Inverse(skeletonRotation * hmd) * global;
+            if (structure.GetBone(name) is not Bone bone) continue;
+            var global = bone.GetModelTransforms(pose)->Rotation.ToQuaternion();
+            var local = bone.GetLocalTransforms(pose);
+            var q = Quaternion<float>.CreateFromAxisAngle(axis, angle * weight);
+            local->Rotation = (local->Rotation.ToQuaternion() * Quaternion<float>.Inverse(global) * q * global).ToQuaternion();
         }
-        var f = CalibratedNeckFix ?? fix;
-        local->Rotation = (local->Rotation.ToQuaternion() * Quaternion<float>.Inverse(global) * skeletonRotation * hmd * f).ToQuaternion();
     }
 
     public void RotateHand(Posef palmPose, string handBoneName, string wristBoneName, SkeletonStructure structure, hkaPose* pose, Quaternion<float> skeletonRotation)

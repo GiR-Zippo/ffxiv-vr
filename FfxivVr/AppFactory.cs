@@ -135,6 +135,8 @@ public unsafe class AppFactory
         builder.Services.AddScoped<ControllerTrackingSkeletonModifier>();
         builder.Services.AddScoped<GameModifier>();
         builder.Services.AddScoped<FirstPersonManager>();
+        builder.Services.AddScoped<FirstPersonManager>();
+        builder.Services.AddScoped<HeadReference>();
         return builder.Build();
     }
 

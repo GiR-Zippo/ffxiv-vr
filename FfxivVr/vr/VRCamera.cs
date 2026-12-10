@@ -10,7 +10,8 @@ public class VRCamera(
 Configuration configuration,
 GameModifier gameModifier,
 GameState gameState,
-FirstPersonManager firstPersonManager
+FirstPersonManager firstPersonManager,
+HeadReference headReference
 )
 {
     private float near = 0.1f;
@@ -49,6 +50,17 @@ FirstPersonManager firstPersonManager
             Pose = new Posef(orientation.ToQuaternionf(), position.ToVector3f()),
             Fov = fov,
         };
+    }
+
+    internal Vector3D<float> ComputeHeadCorrection(View left, View right)
+    {
+        if (headReference.Origin is not { } origin) return Vector3D<float>.Zero;
+        var p = (left.Pose.Position.ToVector3D() + right.Pose.Position.ToVector3D()) / 2 / configuration.WorldScale;
+        var yaw = Quaternion<float>.Slerp(left.Pose.Orientation.ToQuaternion(), right.Pose.Orientation.ToQuaternion(), 0.5f).GetYaw();
+        var forward = new Vector2D<float>(-MathF.Sin(yaw), -MathF.Cos(yaw));
+        var d = Vector2D.Dot(new Vector2D<float>(p.X, p.Z) - origin, forward);
+        var over = -configuration.HeadBackLimit - d;
+        return over > 0 ? new Vector3D<float>(forward.X * over, 0, forward.Y * over) : Vector3D<float>.Zero;
     }
 
     internal static Fovf WidenFovToAspect(Fovf fov, float aspect)
@@ -98,7 +110,7 @@ FirstPersonManager firstPersonManager
         var cameraPosition = cameraMode.GetCameraPosition(gameCamera);
 
         var gameViewMatrix = cameraMode.GetRotationMatrix(gameCamera) * Matrix4X4.CreateTranslation(cameraPosition);
-        var scaledPosition = view.Pose.Position.ToVector3D() / configuration.WorldScale;
+        var scaledPosition = view.Pose.Position.ToVector3D() / configuration.WorldScale + (configuration.EnableVmcHead ? cameraMode.HeadCorrection : new Vector3D<float>(0.0f,0.0f,0.0f));
         var vrViewMatrix = Matrix4X4.CreateFromQuaternion(view.Pose.Orientation.ToQuaternion()) * Matrix4X4.CreateTranslation(scaledPosition);
 
         var viewMatrix = vrViewMatrix * gameViewMatrix;
@@ -109,7 +121,7 @@ FirstPersonManager firstPersonManager
     internal Vector3D<float> ComputeHeadWorldPosition(View left, View right, VRCameraMode cameraMode, GameCamera gameCamera)
     {
         var headPosition = cameraMode.UseHeadMovement
-            ? (left.Pose.Position.ToVector3D() + right.Pose.Position.ToVector3D()) / 2 / configuration.WorldScale
+            ? (left.Pose.Position.ToVector3D() + right.Pose.Position.ToVector3D()) / 2 / configuration.WorldScale + (configuration.EnableVmcHead ? cameraMode.HeadCorrection : new Vector3D<float>(0.0f, 0.0f, 0.0f))
             : Vector3D<float>.Zero;
         var gameViewMatrix = cameraMode.GetRotationMatrix(gameCamera) * Matrix4X4.CreateTranslation(cameraMode.GetCameraPosition(gameCamera));
         return Vector3D.Transform(headPosition, gameViewMatrix);
