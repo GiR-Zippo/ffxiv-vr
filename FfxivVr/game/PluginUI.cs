@@ -5,6 +5,7 @@ namespace FfxivVR;
 
 public class PluginUI(
     ConfigWindow configWindow,
+    MainWindow mainWindow,
     DebugWindow debugWindow,
     IDalamudPluginInterface pluginInterface,
     Debugging debugging,
@@ -18,13 +19,19 @@ public class PluginUI(
     public void Initialize()
     {
         WindowSystem.AddWindow(configWindow);
+        WindowSystem.AddWindow(mainWindow);
         WindowSystem.AddWindow(debugWindow);
 
         pluginInterface.UiBuilder.DisableCutsceneUiHide = true;
 
         pluginInterface.UiBuilder.Draw += DrawUI;
-        pluginInterface.UiBuilder.OpenMainUi += ToggleConfigUI;
+        pluginInterface.UiBuilder.OpenMainUi += ToggleMainUI;
         pluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUI;
+    }
+
+    private void ToggleMainUI()
+    {
+        mainWindow.Toggle();
     }
 
     private void ToggleConfigUI()

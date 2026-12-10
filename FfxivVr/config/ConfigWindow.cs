@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Text;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using System;
@@ -15,7 +16,8 @@ public class ConfigWindow : Window
     private readonly VRStartStop vrStartStop;
     private readonly GameConfigManager gameConfigManager;
 
-    public List<Tuple<string, Action>> Tabs;
+    private string _selectedTab = "General";
+    private readonly Dictionary<string, Action> _tabDrawers;
 
     public ConfigWindow(
         Configuration configuration,
@@ -24,7 +26,7 @@ public class ConfigWindow : Window
         GameConfigManager gameConfigManager
         ) : base("FFXIV VR Settings")
     {
-        Flags = ImGuiWindowFlags.NoCollapse;
+        //Flags = ImGuiWindowFlags.NoCollapse;
 
         Size = new Vector2(600, 450);
 
@@ -32,36 +34,49 @@ public class ConfigWindow : Window
         this.vrLifecycle = vrLifecycle;
         this.vrStartStop = vrStartStop;
         this.gameConfigManager = gameConfigManager;
-        Tabs = [
-            Tuple.Create("General", GeneralTab),
-            Tuple.Create("View", ViewTab),
-            Tuple.Create("UI", UITab),
-            Tuple.Create("Controls", RenderControlsTab),
-            Tuple.Create("First Person", FirstPersonTab),
-            Tuple.Create("Third Person", ThirdPersonTab),
-            Tuple.Create("Game Config", RenderGameConfig),
-            Tuple.Create("VMC Settings", VMCTab),
-            Tuple.Create("Network", NetworkTab),
-            Tuple.Create("Advanced", AdvancedTab),
-        ];
+        _tabDrawers = new Dictionary<string, Action>
+        {
+            ["◆ General"] = GeneralTab,
+            ["◉ View"] = ViewTab,
+            ["▤ UI"] = UITab,
+            ["★ Controls"] = RenderControlsTab,
+            ["▲ First Person"] = FirstPersonTab,
+            ["❖ Third Person"] = ThirdPersonTab,
+            ["■ Game Config"] = RenderGameConfig,
+            ["◎ VMC Settings"] = VMCTab,
+            ["⇄ Network"] = NetworkTab,
+            ["▲ Advanced"] = AdvancedTab
+        };
     }
 
     public override void Draw()
     {
-        using (ImRaii.TabBar("tabs"))
+        // Linkes Side-Tab-Panel
+        if (ImGui.BeginChild("##SideTabs", new Vector2(165f, 0f), true))
         {
-            Tabs.ForEach((tab) =>
+            foreach (var name in _tabDrawers.Keys)
             {
-                var (title, render) = tab;
-                using (var shouldRender = ImRaii.TabItem(title))
-                {
-                    if (shouldRender)
-                    {
-                        render();
-                    }
-                }
-            });
+                if (ImGui.Selectable(name, _selectedTab == name, ImGuiSelectableFlags.None, new Vector2(0f, 26f)))
+                    _selectedTab = name;
+            }
         }
+        ImGui.EndChild();
+
+        ImGui.SameLine();
+
+        // Rechter Inhaltsbereich
+        if (ImGui.BeginChild("##TabContent", new Vector2(0f, 0f), true))
+        {
+            if (_tabDrawers.TryGetValue(_selectedTab, out var draw))
+            {
+                ImGui.TextUnformatted(_selectedTab);
+                ImGui.Separator();
+                ImGui.Spacing();
+
+                draw();
+            }
+        }
+        ImGui.EndChild();
     }
 
     private void ThirdPersonTab()

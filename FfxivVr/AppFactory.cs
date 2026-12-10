@@ -81,6 +81,7 @@ public unsafe class AppFactory
         builder.Services.AddSingleton<CommandHander>();
         builder.Services.AddSingleton<ConfigManager>();
         builder.Services.AddSingleton<ConfigWindow>();
+        builder.Services.AddSingleton<MainWindow>();
         builder.Services.AddSingleton<Debugging>();
         builder.Services.AddSingleton<DebugWindow>();
         builder.Services.AddSingleton<EndFrameDispatcher>();
