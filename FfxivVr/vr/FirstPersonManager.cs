@@ -37,6 +37,9 @@ public unsafe class FirstPersonManager(
         conditions->Jumping61; // Gold Saucer juming fountains
     }
     public bool IsFirstPerson { get; private set; } = false;
+    public bool UseVmcStyle => IsFirstPerson && configuration.FirstPersonStyleMode == 1;
+    public bool HeadFollowsHmd => configuration.HeadFollowsHmd || UseVmcStyle;
+    public bool ShowHead => IsFirstPerson && (configuration.ShowHeadInFirstPerson || UseVmcStyle);
 
     private bool? WasInCombat = null;
     public void Update()
@@ -97,7 +100,7 @@ public unsafe class FirstPersonManager(
 
     private bool ShouldUpdateHeadRotation()
     {
-        return configuration.EnableHeadRelativeMovement && IsFirstPerson && !DisableBodyRotation();
+        return (configuration.EnableHeadRelativeMovement || UseVmcStyle) && IsFirstPerson && !DisableBodyRotation();
     }
 
     private uint StandardMoveMode = 0;
@@ -162,7 +165,20 @@ public unsafe class FirstPersonManager(
                 var delta = (camera->DirH - r) % (MathF.PI * 2);
                 offset += delta;
             }
-            character->SetRotation(yaw + off + MathF.PI);
+            var headYaw = yaw + off + MathF.PI;
+            if (UseVmcStyle)
+            {
+                var limit = float.DegreesToRadians(configuration.VmcBodyYawLimit);
+                var diff = Wrap(headYaw - character->Rotation);
+                if (MathF.Abs(diff) > limit)
+                {
+                    character->SetRotation(Wrap(headYaw - MathF.Sign(diff) * limit));
+                }
+            }
+            else
+            {
+                character->SetRotation(headYaw);
+            }
             camera->DirH = yaw + off;
             lastRotation = camera->DirH;
         }
@@ -171,5 +187,12 @@ public unsafe class FirstPersonManager(
             offset = null;
             lastRotation = null;
         }
+    }
+    private static float Wrap(float a)
+    {
+        a %= MathF.Tau;
+        if (a > MathF.PI) a -= MathF.Tau;
+        else if (a < -MathF.PI) a += MathF.Tau;
+        return a;
     }
 }

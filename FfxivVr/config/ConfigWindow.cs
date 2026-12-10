@@ -87,6 +87,22 @@ public class ConfigWindow : Window
         Checkbox("Enable hand tracking", ref config.HandTracking, "Uses your headsets hand tracking to control your characters hands and fingers, not all headsets are supported.");
         Checkbox("Enable controller tracking", ref config.ControllerTracking, "Uses the VR controllers to control your characters hands.");
         Checkbox("Enable body tracking", ref config.BodyTracking, "Use upper body tracking data to control your character's upper body, not all headsets are supported.");
+
+        ImGui.NewLine();
+        Checkbox("Head follows HMD", ref config.HeadFollowsHmd, "Rotates the head bone with the headset, in every first person style.");
+        Checkbox("Show head", ref config.ShowHeadInFirstPerson, "Keeps the head visible in first person, in every first person style.");
+        ImGui.SliderFloat("VMC body yaw limit", ref config.VmcBodyYawLimit, 0f, 180f);
+        Checkbox("Calibrate neck", ref config.CalibrateNeck, "Look straight ahead, character idle and facing the same way, then tick once.");
+        ImGui.SliderFloat("Neck fix yaw", ref config.NeckFixYaw, -180f, 180f);
+        ImGui.SliderFloat("Neck fix pitch", ref config.NeckFixPitch, -180f, 180f);
+        ImGui.SliderFloat("Neck fix roll", ref config.NeckFixRoll, -180f, 180f);
+
+        ImGui.NewLine();
+        var style = config.FirstPersonStyleMode;
+        if (ImGui.Combo("First person style", ref style, ["Default (head hidden)", "VMC style (head visible)"], 2)) config.FirstPersonStyleMode = style;
+        ImGui.SliderFloat("VMC forward", ref config.VmcForwardOffset, -0.3f, 0.5f);
+        ImGui.SliderFloat("VMC up", ref config.VmcUpOffset, -0.3f, 0.5f);
+        ImGui.SliderFloat("VMC side", ref config.VmcSideOffset, -0.3f, 0.3f);
     }
 
     private void UITab()

@@ -83,6 +83,16 @@ public class Configuration : IPluginConfiguration
 
     public bool EnableDebug = false;
 
+    #region FPV Settings
+    public int FirstPersonStyleMode = 0;
+    public float VmcSideOffset = 0f, VmcUpOffset = 0.1f, VmcForwardOffset = 0.12f;
+    public bool HeadFollowsHmd = false;
+    public bool ShowHeadInFirstPerson = false;
+    public float VmcBodyYawLimit = 60f;
+    public bool CalibrateNeck = false;
+    public float NeckFixYaw = 180f, NeckFixPitch = 0f, NeckFixRoll = 0f;
+    #endregion
+
     public uint? GetVRGameSetting(string id)
     {
         if (VRGameSettings.ContainsKey(id))

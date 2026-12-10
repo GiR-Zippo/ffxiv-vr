@@ -152,6 +152,23 @@ public unsafe class SkeletonModifier(
         *local = bone.ReferencePose;
     }
 
+    public Quaternion<float>? CalibratedNeckFix;
+
+    public void RotateNeck(Skeleton* skeleton, Quaternion<float> hmd, Quaternion<float> skeletonRotation, Quaternion<float> fix, bool calibrate)
+    {
+        var pose = GetPose(skeleton);
+        if (pose == null || GetSkeletonStructure(skeleton) is not { } structure) return;
+        if (structure.GetBone(HumanBones.Neck) is not Bone neck) return;
+        var global = neck.GetModelTransforms(pose)->Rotation.ToQuaternion();
+        var local = neck.GetLocalTransforms(pose);
+        if (calibrate)
+        {
+            CalibratedNeckFix = Quaternion<float>.Inverse(skeletonRotation * hmd) * global;
+        }
+        var f = CalibratedNeckFix ?? fix;
+        local->Rotation = (local->Rotation.ToQuaternion() * Quaternion<float>.Inverse(global) * skeletonRotation * hmd * f).ToQuaternion();
+    }
+
     public void RotateHand(Posef palmPose, string handBoneName, string wristBoneName, SkeletonStructure structure, hkaPose* pose, Quaternion<float> skeletonRotation)
     {
         var desiredRotation = palmPose.Orientation.ToQuaternion();

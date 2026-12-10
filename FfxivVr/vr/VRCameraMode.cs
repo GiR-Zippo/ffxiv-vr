@@ -77,6 +77,14 @@ class FirstPersonCamera : VRCameraMode
     }
 }
 
+class VmcStyleCamera(float heightOffset, Vector3D<float> offset) : FollowingFirstPersonCamera(heightOffset)
+{
+    public override Vector3D<float> GetCameraPosition(GameCamera gameCamera)
+    {
+        return base.GetCameraPosition(gameCamera) + Vector3D.Transform(offset, MathFactory.YRotation(GetYRotation(gameCamera)));
+    }
+}
+
 class FollowingFirstPersonCamera : VRCameraMode
 {
     private readonly float heightOffset;

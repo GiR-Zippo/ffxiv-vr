@@ -94,21 +94,32 @@ public unsafe class VRSession(
         }
         gameModifier.HideHeadMesh();
 
-        if (renderStrategy.VRSessionData is VRSessionData phase && EnableMotionTracking())
+        if (renderStrategy.VRSessionData is not VRSessionData phase)
         {
-            var camera = gameState.GetCurrentCamera();
-            var position = camera->Position.ToVector3D();
-            var lookAt = camera->LookAtVector.ToVector3D();
+            return;
+        }
 
-            var gameCamera = phase.GetGameCamera(vrCamera.CreateGameCamera);
-            if (gameCamera == null)
-            {
-                return;
-            }
+        var gameCamera = phase.GetGameCamera(vrCamera.CreateGameCamera);
+        if (gameCamera == null)
+        {
+            return;
+        }
+
+        if (EnableMotionTracking())
+        {
             gameModifier.UpdateMotionControls(
                 phase.VRInputData,
                 vrSystem.RuntimeAdjustments,
                 gameCamera.GetYRotation());
+        }
+
+        if (firstPersonManager.HeadFollowsHmd && !(configuration.BodyTracking && phase.VRInputData.HasBodyData()))
+        {
+            var c = vrCamera.ComputeCenterView(phase.Views[Eye.Left.ToIndex()], phase.Views[Eye.Right.ToIndex()]);
+            var headYaw = firstPersonManager.IsFirstPerson
+                ? gameCamera.GetYRotation()
+                : (gameModifier.GetBodyYRotation() ?? gameCamera.GetYRotation());
+            gameModifier.RotateHead(c.Pose.Orientation.ToQuaternion(), headYaw);
         }
     }
 

@@ -20,19 +20,13 @@ public unsafe class GameModifier(
 {
     public void HideHeadMesh()
     {
-        if (gameState.IsInCutscene())
-        {
-            return;
-        }
-        if (!firstPersonManager.IsFirstPerson)
-        {
-            return;
-        }
+        if (gameState.IsInCutscene()) return;
+        if (!firstPersonManager.IsFirstPerson) return;
+        if(firstPersonManager.UseVmcStyle) return;
+        if (firstPersonManager.ShowHead) return;
+
         var characterBase = gameState.GetCharacterBase();
-        if (characterBase == null)
-        {
-            return;
-        }
+        if (characterBase == null) return;
         var skeleton = characterBase->Skeleton;
         skeletonModifier.HideHead(skeleton, Conditions.Instance()->Mounted);
     }
@@ -45,6 +39,8 @@ public unsafe class GameModifier(
         {
             return false;
         }
+        if (firstPersonManager.ShowHead) return false;
+
         var characterBase = gameState.GetCharacterBase();
         return characterBase != null && (CharacterBase*)gameObject->DrawObject == characterBase;
     }
@@ -93,6 +89,27 @@ public unsafe class GameModifier(
         }
         var skeleton = characterBase->Skeleton;
         return skeletonModifier.GetHeadPosition(skeleton);
+    }
+
+    internal void RotateHead(Quaternion<float> hmd, float cameraYRotation)
+    {
+        var cb = gameState.GetCharacterBase();
+        if (cb == null) return;
+        var skeleton = cb->Skeleton;
+        var fix = Quaternion<float>.CreateFromYawPitchRoll(
+            float.DegreesToRadians(configuration.NeckFixYaw),
+            float.DegreesToRadians(configuration.NeckFixPitch),
+            float.DegreesToRadians(configuration.NeckFixRoll));
+        var calibrate = configuration.CalibrateNeck;
+        configuration.CalibrateNeck = false;
+        skeletonModifier.RotateNeck(skeleton, hmd, MathFactory.YRotation(cameraYRotation) / skeleton->Transform.Rotation.ToQuaternion(), fix, calibrate);
+    }
+
+    internal float? GetBodyYRotation()
+    {
+        var c = gameState.getCharacterOrGpose();
+        if (c == null) return null;
+        return c->Rotation - System.MathF.PI;
     }
 
     internal void UpdateMotionControls(VRInputData vrInputData, RuntimeAdjustments runtimeAdjustments, float cameraYRotation)

@@ -150,6 +150,11 @@ FirstPersonManager firstPersonManager
                 return new OrbitCamera();
             }
         }
+        else if (firstPersonManager.UseVmcStyle)
+        {
+            return new VmcStyleCamera(configuration.FirstPersonHeightOffset,
+                new(configuration.VmcSideOffset, configuration.VmcUpOffset, -configuration.VmcForwardOffset));
+        }
         else if (firstPersonManager.IsFirstPerson && (hasBodyData || configuration.LockToHead))
         {
             return new BodyTrackingCamera(configuration.FirstPersonHeightOffset);

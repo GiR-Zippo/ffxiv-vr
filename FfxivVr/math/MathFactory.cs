@@ -87,4 +87,12 @@ public static class MathFactory
         }
     }
 
+    public static (float yaw, float pitch, float roll) GetEuler(this Quaternion<float> q)
+    {
+        var f = Vector3D.Transform(-Vector3D<float>.UnitZ, q);
+        var r = Vector3D.Transform(Vector3D<float>.UnitX, q);
+        var u = Vector3D.Transform(Vector3D<float>.UnitY, q);
+        return (MathF.Atan2(-f.X, -f.Z), MathF.Asin(Math.Clamp(f.Y, -1f, 1f)), MathF.Atan2(-r.Y, u.Y));
+    }
+
 }
