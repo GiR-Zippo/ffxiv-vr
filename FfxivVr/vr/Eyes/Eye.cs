@@ -1,6 +1,6 @@
 using System;
 
-namespace FfxivVr.vr.Eye;
+namespace FfxivVr.vr.Eyes;
 
 public enum Eye
 {

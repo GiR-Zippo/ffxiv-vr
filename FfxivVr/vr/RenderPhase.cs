@@ -1,4 +1,4 @@
-using FfxivVr.vr.Eye;
+using FfxivVr.vr.Eyes;
 using FfxivVr.vr.VR;
 using Silk.NET.OpenXR;
 using System.Threading.Tasks;

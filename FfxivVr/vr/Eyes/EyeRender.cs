@@ -1,6 +1,6 @@
 using Silk.NET.OpenXR;
 
-namespace FfxivVr.vr.Eye;
+namespace FfxivVr.vr.Eyes;
 
 public class EyeRender(
     Eye eye,

@@ -1,7 +1,7 @@
 using Dalamud.Game.Gui.NamePlate;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
-using FfxivVr.vr.Eye;
+using FfxivVr.vr.Eyes;
 using FfxivVR;
 using Microsoft.Extensions.DependencyInjection;
 using System;

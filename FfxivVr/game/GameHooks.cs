@@ -11,7 +11,7 @@ using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Common.Math;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FfxivVr.network.TunnelSync;
-using FfxivVr.vr.Eye;
+using FfxivVr.vr.Eyes;
 using FfxivVr.vr.VR;
 using Silk.NET.Maths;
 using System;

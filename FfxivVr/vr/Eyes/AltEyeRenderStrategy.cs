@@ -8,7 +8,7 @@ using Silk.NET.Maths;
 using Silk.NET.OpenXR;
 using System.Threading.Tasks;
 
-namespace FfxivVr.vr.Eye;
+namespace FfxivVr.vr.Eyes;
 
 public unsafe class AltEyeRenderStrategy(
     Renderer renderer,

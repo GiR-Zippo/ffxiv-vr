@@ -1,3 +1,5 @@
+using FfxivVr.vr.Hand;
+
 namespace FfxivVr.vr.VR;
 
 public class VRInputService(

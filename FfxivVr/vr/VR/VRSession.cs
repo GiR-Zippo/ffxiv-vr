@@ -5,7 +5,7 @@ using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FfxivVr.game.PresetSystem;
 using FfxivVr.network.TunnelSync;
-using FfxivVr.vr.Eye;
+using FfxivVr.vr.Eyes;
 using FfxivVR;
 using Silk.NET.Maths;
 using System;
@@ -30,7 +30,7 @@ public unsafe class VRSession(
     ResolutionManager resolutionManager,
     IRenderStrategy renderStrategy,
     VRActionService vrInput,
-    EventHandler eventHandler,
+    FfxivVR.EventHandler eventHandler,
     FramePrediction framePrediction,
     InputManager inputManager,
     VRUI vrUI,

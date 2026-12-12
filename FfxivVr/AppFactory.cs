@@ -7,7 +7,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FfxivVr.network.TunnelSync;
 using FfxivVr.Ui;
-using FfxivVr.vr.Eye;
+using FfxivVr.vr.Eyes;
 using FfxivVr.vr.VR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
