@@ -30,7 +30,6 @@ public class MainWindow : Window
     private readonly Configuration _config;
     private readonly VRLifecycle vrLifecycle;
     private readonly VRStartStop vrStartStop;
-    private readonly GameConfigManager gameConfigManager;
 
     public List<Tuple<string, System.Action>> Tabs;
 
@@ -54,8 +53,7 @@ public class MainWindow : Window
     public unsafe MainWindow(
         Configuration configuration,
         VRLifecycle vrLifecycle,
-        VRStartStop vrStartStop,
-        GameConfigManager gameConfigManager
+        VRStartStop vrStartStop
         ) : base("FFXIV VR Main")
     {
         
@@ -63,7 +61,6 @@ public class MainWindow : Window
         this._config = configuration;
         this.vrLifecycle = vrLifecycle;
         this.vrStartStop = vrStartStop;
-        this.gameConfigManager = gameConfigManager;
         Tabs = [
         ];
     }
@@ -89,8 +86,10 @@ public class MainWindow : Window
 
         bool enabled = _config.EnablePresets;
         if (ImGui.Checkbox($"Enable Presets##{_config.EnablePresets}", ref enabled))
+        {
             _config.EnablePresets = enabled;
-
+            _config.Save();
+        }
         DrawRules();
 
         ImGui.Separator();
