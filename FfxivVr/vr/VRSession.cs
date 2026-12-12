@@ -4,6 +4,7 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FfxivVr.game.PresetSystem;
+using FfxivVr.network.TunnelSync;
 using Silk.NET.Maths;
 using System;
 using System.Collections.Generic;
@@ -38,6 +39,8 @@ public unsafe class VRSession(
     Debugging debugging,
     ITargetManager targetManager,
     NameplateModifier nameplateModifier,
+    PoseSync poseSync,
+    SyncSkeletonModifier syncSkeletonModifier,
     HeadReference headReference,
     BoneSyncClient boneSync
 )
@@ -140,6 +143,16 @@ public unsafe class VRSession(
         {
             gameModifier.RotateHead(hmd, headYaw);
         }
+
+        if (TrackingAllowed() && poseSync.WantsLocalPose()
+            && gameState.GetCharacterBase() is var cb && cb != null && cb->Skeleton != null)
+        {
+            var head = SyncSkeletonModifier.ComputeHeadRotation(
+                cb->Skeleton->Transform.Rotation.ToQuaternion(), headYaw, hmd);
+            var pose = syncSkeletonModifier.Capture(cb->Skeleton, SyncRegions.Arms | SyncRegions.Spine, head);
+            if (pose != null) poseSync.PublishLocalPose(pose);
+        }
+
     }
 
     public void UpdateFinalSkeleton()
@@ -160,6 +173,11 @@ public unsafe class VRSession(
         if (debugging.AlwaysMotionControls) return true;
         if (!firstPersonManager.IsFirstPerson && !configuration.MotionTrackingInThirdPerson) return false;
         return !configuration.DisableMotionTrackingInCombat || !Conditions.Instance()->InCombat;
+    }
+
+    private bool TrackingAllowed()
+    {
+        return debugging.AlwaysMotionControls || !configuration.DisableMotionTrackingInCombat || !Conditions.Instance()->InCombat;
     }
 
     public void OnStartUI()

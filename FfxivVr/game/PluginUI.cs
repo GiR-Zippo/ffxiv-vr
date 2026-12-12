@@ -59,7 +59,7 @@ public class PluginUI(
         var profile = configuration.CurrentProfile;
         if (!TaskManager.IsBusy && profile != null)
         {
-            if (!Player.Available && !Svc.ClientState.IsLoggedIn)
+            if (!Player.Available && Player.Object == null && !Svc.ClientState.IsLoggedIn)
                 return;
             if (configuration.EnablePresets)
             {

@@ -10,6 +10,7 @@ using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Common.Math;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using FfxivVr.network.TunnelSync;
 using Silk.NET.Maths;
 using System;
 using System.Collections.Generic;
@@ -29,7 +30,8 @@ public unsafe class GameHooks(
     GameState gameState,
     Configuration configuration,
     EndFrameDispatcher endFrameDispatcher,
-    LetterboxModifier letterboxModifier
+    LetterboxModifier letterboxModifier,
+    PoseSync poseSync
 ) : IDisposable
 {
     /**
@@ -225,6 +227,10 @@ public unsafe class GameHooks(
         exceptionHandler.FaultBarrier(() =>
         {
             vrLifecycle.UpdateVisibility();
+        });
+        exceptionHandler.FaultBarrier(() =>
+        {
+            poseSync.Update();
         });
     }
 

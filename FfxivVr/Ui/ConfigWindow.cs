@@ -1,6 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using FfxivVr.network.TunnelSync;
 using FfxivVR;
 using System;
 using System.Collections.Generic;
@@ -15,7 +16,7 @@ public class ConfigWindow : Window
     private readonly VRLifecycle vrLifecycle;
     private readonly VRStartStop vrStartStop;
     private readonly GameConfigManager gameConfigManager;
-
+    private readonly PoseSync poseSync;
     private string _selectedTab = "General";
     private readonly Dictionary<string, Action> _tabDrawers;
 
@@ -23,7 +24,8 @@ public class ConfigWindow : Window
         Configuration configuration,
         VRLifecycle vrLifecycle,
         VRStartStop vrStartStop,
-        GameConfigManager gameConfigManager
+        GameConfigManager gameConfigManager,
+        PoseSync poseSync
         ) : base("FFXIV VR Settings")
     {
         //Flags = ImGuiWindowFlags.NoCollapse;
@@ -34,6 +36,7 @@ public class ConfigWindow : Window
         this.vrLifecycle = vrLifecycle;
         this.vrStartStop = vrStartStop;
         this.gameConfigManager = gameConfigManager;
+        this.poseSync = poseSync;
         _tabDrawers = new Dictionary<string, Action>
         {
             ["◆ General"] = GeneralTab,
@@ -44,7 +47,8 @@ public class ConfigWindow : Window
             ["❖ Third Person"] = ThirdPersonTab,
             ["■ Game Config"] = RenderGameConfig,
             ["◎ VMC Settings"] = VMCTab,
-            ["⇄ Network"] = NetworkTab,
+            ["⇄ VMC Sync"] = NetworkTab,
+            ["⇄ Tunnel Sync"] = TunnelSyncTab,
             ["▲ Advanced"] = AdvancedTab
         };
     }
@@ -141,6 +145,46 @@ public class ConfigWindow : Window
         Checkbox("Bone sync receive", ref config.BoneSyncReceive, "Applies received poses to other players nearby.");
         ImGui.SliderFloat("Bone sync max distance", ref config.BoneSyncMaxDistance, 5f, 100f);
         ImGui.SliderFloat("Bone sync blend", ref config.BoneSyncBlend, 0f, 1f);
+    }
+
+
+    private void TunnelSyncTab()
+    {
+        ImGui.TextWrapped("Lets other players with this plugin see your VR head, hand and finger movements, and lets you see theirs. Nothing is sent unless one of the boxes below is ticked.");
+        Checkbox("Sync LoopbacK", ref config.SyncLoopback, "Test Loopback.");
+        Checkbox("Share my VR pose", ref config.SyncSharePose, "While VR is running, in first or third person, sends your head, arm and finger rotations to the sync server, tagged with a hashed character id and a hashed zone id.");
+        Checkbox("Share body lean", ref config.SyncBodyLean, "Bends your shared spine and shoulders to follow where your head is and how far you reach, so others see you lean, bow and reach instead of only turning your head. Your own view and body are unchanged.");
+        Checkbox("Show other players' VR poses", ref config.SyncShowOthers, "Works without VR. Applies poses shared by nearby players to their characters.");
+        ImGui.Text("Server");
+        var server = config.SyncServer;
+        if (ImGui.InputText("##sync-server", ref server, 256))
+        {
+            config.SyncServer = server;
+            config.Save();
+        }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Reset##sync-server"))
+        {
+            config.SyncServer = Configuration.DefaultSyncServer;
+            config.Save();
+        }
+        var status = poseSync.Status switch
+        {
+            PoseSyncStatus.Disconnected => "Off",
+            PoseSyncStatus.Connecting => "Connecting...",
+            PoseSyncStatus.Connected => "Connected",
+            PoseSyncStatus.Unreachable => "Server unreachable",
+            PoseSyncStatus.InvalidAddress => "Invalid server address",
+            _ => "",
+        };
+        ImGui.Text($"Status: {status}");
+        ImGui.Text($"VR poses shown nearby: {poseSync.ActivePlayers}");
+        if (poseSync.Status == PoseSyncStatus.Connected)
+        {
+            ImGui.Text(poseSync.PluginUsersInZone is int users
+                ? $"Other plugin users in this zone: {users}"
+                : "Other plugin users in this zone: unknown (the sync server needs an update)");
+        }
     }
 
     private void UITab()

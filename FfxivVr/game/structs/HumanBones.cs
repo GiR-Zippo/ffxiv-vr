@@ -42,6 +42,17 @@ public static class HumanBones
     public static string RingFingerRightB = "j_kusu_b_r";
     public static string PinkyFingerRightA = "j_ko_a_r";
     public static string PinkyFingerRightB = "j_ko_b_r";
+    public static string Waist = "j_kosi";
+    public static string LegLeftA = "j_asi_a_l";
+    public static string LegLeftB = "j_asi_b_l";
+    public static string LegLeftC = "j_asi_c_l";
+    public static string LegLeftD = "j_asi_d_l";
+    public static string LegLeftE = "j_asi_e_l";
+    public static string LegRightA = "j_asi_a_r";
+    public static string LegRightB = "j_asi_b_r";
+    public static string LegRightC = "j_asi_c_r";
+    public static string LegRightD = "j_asi_d_r";
+    public static string LegRightE = "j_asi_e_r";
 
     public static string WeaponBoneSubstring = "buki";
 
@@ -54,5 +65,8 @@ public static class HumanBones
         ["Hands"] = [HandLeft, HandRight],
         ["Finger L"] = [ThumbLeftA, ThumbLeftB, IndexFingerLeftA, IndexFingerLeftB, MiddleFingerLeftA, MiddleFingerLeftB, RingFingerLeftA, RingFingerLeftB, PinkyFingerLeftA, PinkyFingerLeftB],
         ["Finger R"] = [ThumbRightA, ThumbRightB, IndexFingerRightA, IndexFingerRightB, MiddleFingerRightA, MiddleFingerRightB, RingFingerRightA, RingFingerRightB, PinkyFingerRightA, PinkyFingerRightB],
+        ["Waist"] = [Waist],
+        ["Leg Left"] = [LegLeftA, LegLeftB, LegLeftC, LegLeftD, LegLeftE],
+        ["Leg Right"] = [LegRightA, LegRightB, LegRightC, LegRightD, LegRightE],
     };
 }

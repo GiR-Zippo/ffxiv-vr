@@ -125,6 +125,16 @@ public class Configuration : IPluginConfiguration
     public float BoneSyncBlend = 1f;
     #endregion
 
+    #region TunnelSync
+    public bool SyncSharePose = false;
+    public bool SyncShowOthers = false;
+    public bool SyncBodyLean = true;
+    public string SyncServer = DefaultSyncServer;
+    public const string DefaultSyncServer = "vr.tnnlb.dev:7850";
+
+    public bool SyncLoopback = false;
+    #endregion
+
     #region BonePresets
     public bool EnablePresets { get; set; } = false;
     public List<ApplyRule> LastRule = [];
