@@ -9,6 +9,7 @@ using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FfxivVr.config;
 using FfxivVr.game.PresetSystem;
 using FfxivVr.game.PresetSystem.Enums;
+using FfxivVr.Ui;
 using System.Collections.Generic;
 using System.Linq;
 

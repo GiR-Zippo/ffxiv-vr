@@ -1,12 +1,13 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using FfxivVR;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
-namespace FfxivVR;
+namespace FfxivVr.Ui;
 
 public class ConfigWindow : Window
 {

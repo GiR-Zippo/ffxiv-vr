@@ -14,6 +14,7 @@ using ECommons.Schedulers;
 using FfxivVr.config;
 using FfxivVr.game.PresetSystem;
 using FfxivVr.game.PresetSystem.Enums;
+using FfxivVR;
 using Lumina.Excel.Sheets;
 using Newtonsoft.Json;
 using System;
@@ -23,7 +24,7 @@ using System.Linq;
 using System.Numerics;
 #nullable disable
 
-namespace FfxivVR;
+namespace FfxivVr.Ui;
 
 public class MainWindow : Window
 {
