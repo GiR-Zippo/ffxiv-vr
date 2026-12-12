@@ -1,3 +1,4 @@
+using FfxivVr.vr.VR;
 using Silk.NET.OpenXR;
 using System;
 using System.Runtime.CompilerServices;

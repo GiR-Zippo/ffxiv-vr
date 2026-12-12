@@ -3,6 +3,7 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using FfxivVr.game.PresetSystem;
+using FfxivVr.vr.VR;
 using Silk.NET.Maths;
 using System;
 using System.Collections.Generic;

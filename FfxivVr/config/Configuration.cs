@@ -1,5 +1,7 @@
 using Dalamud.Configuration;
 using FfxivVr.config;
+using FfxivVr.config.PresetContainer;
+using FfxivVr.vr.VR;
 using System;
 using System.Collections.Generic;
 

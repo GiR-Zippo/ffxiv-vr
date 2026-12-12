@@ -1,6 +1,7 @@
 using Dalamud.Game.Command;
 using Dalamud.Plugin.Services;
 using FfxivVr.Ui;
+using FfxivVr.vr.VR;
 using System;
 using System.Linq;
 

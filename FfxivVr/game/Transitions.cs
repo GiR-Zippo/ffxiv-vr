@@ -1,5 +1,6 @@
 using Dalamud.Game.Config;
 using Dalamud.Plugin.Services;
+using FfxivVr.vr.VR;
 
 namespace FfxivVR;
 

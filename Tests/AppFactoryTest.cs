@@ -3,6 +3,7 @@ namespace FfxivVR.Tests;
 using Dalamud.Configuration.Internal;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using FfxivVr.vr.VR;
 using FfxivVR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

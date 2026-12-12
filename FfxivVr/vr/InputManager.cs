@@ -1,5 +1,7 @@
 using Dalamud.Game.ClientState.GamePad;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
+using FfxivVr.vr.Hand;
+using FfxivVr.vr.VR;
 using Silk.NET.Maths;
 using System;
 using System.Collections.Generic;
@@ -91,7 +93,7 @@ public class InputManager(
         }
     }
 
-    private VRActionsState ApplyBindings(FfxivVR.VRActionsState state)
+    private VRActionsState ApplyBindings(FfxivVr.vr.VR.VRActionsState state)
     {
         var layer = GetLayer(state);
         var actions = new VRActionsState();
@@ -147,7 +149,7 @@ public class InputManager(
     }
 
     private List<VRButton> LayerStack = new();
-    private ControlLayer GetLayer(FfxivVR.VRActionsState state)
+    private ControlLayer GetLayer(FfxivVr.vr.VR.VRActionsState state)
     {
         int layer = 0;
         for (int i = 0; i < LayerStack.Count; i++)

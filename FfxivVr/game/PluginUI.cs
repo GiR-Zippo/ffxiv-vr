@@ -11,6 +11,7 @@ using FfxivVr.config;
 using FfxivVr.game.PresetSystem;
 using FfxivVr.game.PresetSystem.Enums;
 using FfxivVr.Ui;
+using FfxivVr.vr.VR;
 using System.Collections.Generic;
 using System.Linq;
 

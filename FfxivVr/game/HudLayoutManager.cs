@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
+using FfxivVr.vr.VR;
 
 namespace FfxivVR;
 

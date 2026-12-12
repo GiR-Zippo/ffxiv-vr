@@ -1,3 +1,4 @@
+using FfxivVr.vr.Eye;
 using Silk.NET.Direct3D11;
 using Silk.NET.Maths;
 using System;

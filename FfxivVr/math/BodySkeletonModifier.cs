@@ -1,4 +1,5 @@
 using FFXIVClientStructs.Havok.Animation.Rig;
+using FfxivVr.vr.Hand;
 using Silk.NET.Maths;
 using Silk.NET.OpenXR;
 

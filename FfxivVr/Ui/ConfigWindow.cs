@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using FfxivVr.network.TunnelSync;
+using FfxivVr.vr.VR;
 using FfxivVR;
 using System;
 using System.Collections.Generic;

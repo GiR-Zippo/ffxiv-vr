@@ -1,6 +1,9 @@
 using Dalamud.Plugin;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
+using FfxivVr.vr.Eye;
+using FfxivVr.vr.Hand;
+using FfxivVr.vr.VR;
 using Silk.NET.Direct3D11;
 using Silk.NET.Maths;
 using Silk.NET.OpenXR;

@@ -1,5 +1,7 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
+using FfxivVr.vr.Eye;
+using FfxivVr.vr.VR;
 using Silk.NET.Maths;
 using Silk.NET.OpenXR;
 

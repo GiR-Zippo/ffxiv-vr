@@ -1,5 +1,6 @@
 using Dalamud.Game.Gui.NamePlate;
 using Dalamud.Plugin.Services;
+using FfxivVr.vr.VR;
 using System;
 using System.Collections.Generic;
 

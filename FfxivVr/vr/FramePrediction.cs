@@ -1,3 +1,5 @@
+using FfxivVr.vr.VR;
+
 namespace FfxivVR;
 
 public class FramePrediction(

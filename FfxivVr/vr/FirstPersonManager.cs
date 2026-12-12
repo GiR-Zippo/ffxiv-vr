@@ -1,7 +1,8 @@
 using Dalamud.Game.Config;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using FfxivVr.config;
+using FfxivVr.config.PresetContainer;
 using FfxivVr.game.PresetSystem;
+using FfxivVr.vr.VR;
 using System;
 using System.Numerics;
 

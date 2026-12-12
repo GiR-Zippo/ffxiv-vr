@@ -1,5 +1,6 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.Interop;
+using FfxivVr.vr.Eye;
 
 namespace FfxivVR;
 

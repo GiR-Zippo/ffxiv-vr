@@ -3,6 +3,7 @@ namespace FfxivVR.Tests;
 
 using Dalamud.Game.ClientState.GamePad;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
+using FfxivVr.vr.VR;
 using FfxivVR;
 using Moq;
 using Silk.NET.Maths;
