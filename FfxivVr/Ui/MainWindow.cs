@@ -25,6 +25,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using static FfxivVr.config.PresetContainer.VMCPreset;
 #nullable disable
 
 namespace FfxivVr.Ui;
@@ -117,6 +118,7 @@ public class MainWindow : Window
         }
     }
 
+    #region Top
     public void ProfileSelectorCommon(System.Action before = null, System.Action after = null)
     {
         var currentCharaProfile = Utils.GetProfileByCID(_config, Player.CID);
@@ -198,7 +200,9 @@ public class MainWindow : Window
             }
         }
     }
+    #endregion
 
+    #region PresetRulesTab
     private void DrawRules()
     {
         if (_config.CurrentProfile != null)
@@ -942,7 +946,9 @@ public class MainWindow : Window
         postAction = () => _dragDrop.End();
         ImGui.PopStyleVar();
     }
+    #endregion
 
+    #region BondePresetTab
     private void DrawBonePresets()
     {
         var ch = false;
@@ -1039,6 +1045,7 @@ public class MainWindow : Window
             p.Bones.Add(_newBone.Trim()); _newBone = ""; ch = true;
         if (ch) _config.Save();
     }
+    #endregion
 
     private void DrawFPVPresets()
     {
@@ -1100,25 +1107,48 @@ public class MainWindow : Window
 
         ImGui.Separator();
 
+        var style = p.FirstPersonStyleMode;
+        if (ImGui.Combo("First person style", ref style, ["Default", "VMC style", "Meowsical"], 2))
+            p.FirstPersonStyleMode = style;
+
+        ImGui.TextDisabled("Genral");
         Checkbox("Enable head rotation", ref p.EnableVmcHead, "Master switch for head rotation, visible head and VMC style first person.");
         Checkbox("Head follows HMD", ref p.HeadFollowsHmd, "Rotates the head bone with the headset, in every first person style.");
         Checkbox("Show head", ref p.ShowHeadInFirstPerson, "Keeps the head visible in first person, in every first person style.");
-        ImGui.SliderFloat("VMC body yaw limit", ref p.VmcBodyYawLimit, 0f, 180f);
 
-        ImGui.NewLine();
-        Checkbox("Body lean", ref p.BodyLean, "Bends the upper body when you lean forward.");
-        ImGui.SliderFloat("Lean torso length", ref p.LeanTorsoLength, 0.2f, 1f);
-        ImGui.SliderFloat("Lean amount", ref p.LeanAmount, -2f, 2f);
+        if (p.EnableVmcHead)
+        {
+            ImGui.NewLine();
+            ImGui.Separator();
+            ImGui.TextDisabled("Body lean");
+            Checkbox("Body lean", ref p.BodyLean, "Bends the upper body when you lean forward.");
+            if (p.BodyLean)
+            {
+                ImGui.NewLine();
+                ImGui.SliderFloat("Lean torso length", ref p.LeanTorsoLength, 0.2f, 1f);
+                ImGui.SliderFloat("Lean amount", ref p.LeanAmount, -2f, 2f);
+                ImGui.SliderFloat("VMC body yaw limit", ref p.VmcBodyYawLimit, 0f, 180f);
+            }
+        }
 
-        ImGui.NewLine();
-        var style = p.FirstPersonStyleMode;
-        if (ImGui.Combo("First person style", ref style, ["Default (head hidden)", "VMC style (head visible)"], 2)) p.FirstPersonStyleMode = style;
-        ImGui.SliderFloat("VMC forward", ref p.VmcForwardOffset, -0.3f, 0.5f);
-        ImGui.SliderFloat("VMC up", ref p.VmcUpOffset, -0.3f, 0.5f);
-        ImGui.SliderFloat("VMC side", ref p.VmcSideOffset, -0.3f, 0.3f);
-        ImGui.NewLine();
-        Checkbox("Limit head camera", ref p.LimitHeadCamera, "Stops the camera from moving back into the head when you lean back.");
-        ImGui.SliderFloat("Head back limit", ref p.HeadBackLimit, -1.0f, 1.0f);
+        if (p.EnableVmcHead && style != (int)FirstPersonStyle.Default)
+        {
+            ImGui.NewLine();
+            ImGui.Separator();
+            ImGui.TextDisabled("Camera Offsets");
+            ImGui.SliderFloat("VMC forward", ref p.VmcForwardOffset, -0.3f, 0.5f);
+            ImGui.SliderFloat("VMC up", ref p.VmcUpOffset, -0.3f, 0.5f);
+            ImGui.SliderFloat("VMC side", ref p.VmcSideOffset, -0.3f, 0.3f);
+        }
+
+        if (p.EnableVmcHead)
+        {
+            ImGui.NewLine();
+            ImGui.Separator();
+            ImGui.TextDisabled("Camera Limits");
+            Checkbox("Limit head camera", ref p.LimitHeadCamera, "Stops the camera from moving back into the head when you lean back.");
+            ImGui.SliderFloat("Head back limit", ref p.HeadBackLimit, -1.0f, 1.0f);
+        }
 
         if (ch) _config.Save();
     }
@@ -1155,6 +1185,21 @@ public class MainWindow : Window
             }
         }
     }
+
+    public static bool SliderI(string label, int v, int min, int max, Action<int> set, string fmt = "%d°")
+    {
+        ImGui.SetNextItemWidth(220f);
+        if (!ImGui.SliderInt(label, ref v, min, max, fmt)) return false;
+        set(v); return true;
+    }
+
+    public static bool SliderF(string label, float v, float min, float max, Action<float> set, string fmt = "%.2f")
+    {
+        ImGui.SetNextItemWidth(220f);
+        if (!ImGui.SliderFloat(label, ref v, min, max, fmt)) return false;
+        set(v); return true;
+    }
+
     private static void CollapsingHeaderClicked(Profile profile, int ruleFolderIndex, ApplyRuleFolder ruleFolder)
     {
         if (ImGui.IsItemHovered() && ImGui.IsItemClicked(ImGuiMouseButton.Right)) ImGui.OpenPopup($"Folder{ruleFolder?.GUID}");
