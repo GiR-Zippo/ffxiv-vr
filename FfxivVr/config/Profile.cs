@@ -10,6 +10,7 @@ public class Profile
     public List<ApplyRule> Rules = [];
     public List<ApplyRuleFolder> RulesFolders = [];
     public List<Preset> Presets = [];
+    public List<VMCPreset> VMCPresets = [];
     public List<PresetFolder> PresetsFolders = [];
     public List<Profile> Subprofiles = [];
     public HashSet<ulong> Characters = [];
@@ -30,6 +31,24 @@ public class Profile
     {
         yield return Presets;
         foreach (var x in PresetsFolders) yield return x.Presets;
+    }
+
+    public IEnumerable<VMCPreset> GetVMCPresetsUnion(bool includeGlobal = true)
+    {
+        foreach (var x in GetVMCPresetsListUnion(includeGlobal))
+        {
+            for (var i = 0; i < x.Count; i++)
+            {
+                var z = x[i];
+                yield return z;
+            }
+        }
+    }
+
+    public IEnumerable<List<VMCPreset>> GetVMCPresetsListUnion(bool includeGlobal = true)
+    {
+        yield return VMCPresets;
+        foreach (var x in PresetsFolders) yield return x.VMCPresets;
     }
 
     public IEnumerable<ApplyRule> GetRulesUnion(bool onlyEnabled = false)

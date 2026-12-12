@@ -42,6 +42,7 @@ public class ApplyRule
     public Dictionary<string, Dictionary<string, HashSet<string>>> Extra_Conditions = [];
 
     public List<string> SelectedPresets = [];
+    public List<string> SelectedVMCPresets = [];
     public bool Passthrough = false;
     public NotConditions Not = new();
 

@@ -128,7 +128,7 @@ public unsafe class VRSession(
         {
             headReference.Update(eyeCenter, configuration.CalibrateNeck);
         }
-        if (applyHead && Allow("j_sebo_a", "j_sebo_b", "j_sebo_c") && configuration.BodyLean && headReference.Origin is { } origin)
+        if (applyHead && Allow("j_sebo_a", "j_sebo_b", "j_sebo_c") && PresetResolver.CurrentVMCPreset.BodyLean && headReference.Origin is { } origin)
         {
             gameModifier.LeanBody(eyeCenter, hmd, headYaw, origin);
         }
@@ -215,7 +215,7 @@ public unsafe class VRSession(
         var localSpaceHeight = configuration.MatchFloorPosition ? vrSpace.GetLocalSpaceHeight(predictedTime) : null;
         var inputData = vrInputService.PollInput(predictedTime);
         VRCameraMode cameraType = vrCamera.GetVRCameraType(localSpaceHeight, configuration.BodyTracking && inputData.HasBodyData());
-        if (firstPersonManager.ShowHead && configuration.LimitHeadCamera)
+        if (firstPersonManager.ShowHead && PresetResolver.CurrentVMCPreset.LimitHeadCamera)
             cameraType.HeadCorrection = vrCamera.ComputeHeadCorrection(views[Eye.Left.ToIndex()], views[Eye.Right.ToIndex()]);
         vrUI.Update(views[0], ticks);
 

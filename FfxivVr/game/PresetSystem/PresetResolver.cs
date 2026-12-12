@@ -17,6 +17,7 @@ public readonly record struct PresetCtx(int Mode, int Pose, int Emote, bool Emot
 public static class PresetResolver
 {
     public static Preset CurrentPreset { get; set; } = null;
+    public static VMCPreset CurrentVMCPreset { get; set; } = new();
     public static bool IsInWater => Player.Available && ECommons.GameHelpers.Player.Object.IsInWater();
 
     private static readonly unsafe Dictionary<CharacterState, Func<bool>> States = new()

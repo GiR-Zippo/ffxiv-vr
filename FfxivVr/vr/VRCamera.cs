@@ -1,5 +1,6 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using FFXIVClientStructs.FFXIV.Common.Math;
+using FfxivVr.game.PresetSystem;
 using Silk.NET.Maths;
 using Silk.NET.OpenXR;
 using System;
@@ -59,7 +60,7 @@ HeadReference headReference
         var yaw = Quaternion<float>.Slerp(left.Pose.Orientation.ToQuaternion(), right.Pose.Orientation.ToQuaternion(), 0.5f).GetYaw();
         var forward = new Vector2D<float>(-MathF.Sin(yaw), -MathF.Cos(yaw));
         var d = Vector2D.Dot(new Vector2D<float>(p.X, p.Z) - origin, forward);
-        var over = -configuration.HeadBackLimit - d;
+        var over = -PresetResolver.CurrentVMCPreset.HeadBackLimit - d;
         return over > 0 ? new Vector3D<float>(forward.X * over, 0, forward.Y * over) : Vector3D<float>.Zero;
     }
 
@@ -110,7 +111,7 @@ HeadReference headReference
         var cameraPosition = cameraMode.GetCameraPosition(gameCamera);
 
         var gameViewMatrix = cameraMode.GetRotationMatrix(gameCamera) * Matrix4X4.CreateTranslation(cameraPosition);
-        var scaledPosition = view.Pose.Position.ToVector3D() / configuration.WorldScale + (configuration.EnableVmcHead ? cameraMode.HeadCorrection : new Vector3D<float>(0.0f,0.0f,0.0f));
+        var scaledPosition = view.Pose.Position.ToVector3D() / configuration.WorldScale + (PresetResolver.CurrentVMCPreset.EnableVmcHead ? cameraMode.HeadCorrection : new Vector3D<float>(0.0f,0.0f,0.0f));
         var vrViewMatrix = Matrix4X4.CreateFromQuaternion(view.Pose.Orientation.ToQuaternion()) * Matrix4X4.CreateTranslation(scaledPosition);
 
         var viewMatrix = vrViewMatrix * gameViewMatrix;
@@ -121,7 +122,7 @@ HeadReference headReference
     internal Vector3D<float> ComputeHeadWorldPosition(View left, View right, VRCameraMode cameraMode, GameCamera gameCamera)
     {
         var headPosition = cameraMode.UseHeadMovement
-            ? (left.Pose.Position.ToVector3D() + right.Pose.Position.ToVector3D()) / 2 / configuration.WorldScale + (configuration.EnableVmcHead ? cameraMode.HeadCorrection : new Vector3D<float>(0.0f, 0.0f, 0.0f))
+            ? (left.Pose.Position.ToVector3D() + right.Pose.Position.ToVector3D()) / 2 / configuration.WorldScale + (PresetResolver.CurrentVMCPreset.EnableVmcHead ? cameraMode.HeadCorrection : new Vector3D<float>(0.0f, 0.0f, 0.0f))
             : Vector3D<float>.Zero;
         var gameViewMatrix = cameraMode.GetRotationMatrix(gameCamera) * Matrix4X4.CreateTranslation(cameraMode.GetCameraPosition(gameCamera));
         return Vector3D.Transform(headPosition, gameViewMatrix);
@@ -165,7 +166,7 @@ HeadReference headReference
         else if (firstPersonManager.UseVmcStyle)
         {
             return new VmcStyleCamera(configuration.FirstPersonHeightOffset,
-                new(configuration.VmcSideOffset, configuration.VmcUpOffset, -configuration.VmcForwardOffset));
+                new(PresetResolver.CurrentVMCPreset.VmcSideOffset, PresetResolver.CurrentVMCPreset.VmcUpOffset, -PresetResolver.CurrentVMCPreset.VmcForwardOffset));
         }
         else if (firstPersonManager.IsFirstPerson && (hasBodyData || configuration.LockToHead))
         {

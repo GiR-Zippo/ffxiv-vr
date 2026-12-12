@@ -2,6 +2,7 @@ using Dalamud.Game.Gui.NamePlate;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
+using FfxivVr.game.PresetSystem;
 using Silk.NET.Maths;
 using System;
 using System.Collections.Generic;
@@ -119,7 +120,7 @@ public unsafe class GameModifier(
         var p = new Vector2D<float>(position.X, position.Z);
         var forward = new Vector2D<float>(-MathF.Sin(yaw), -MathF.Cos(yaw));
         var d = Vector2D.Dot(p - origin, forward);
-        var angle = MathF.Asin(Math.Clamp(d / configuration.LeanTorsoLength, -0.9f, 0.9f)) * configuration.LeanAmount;
+        var angle = MathF.Asin(Math.Clamp(d / PresetResolver.CurrentVMCPreset.LeanTorsoLength, -0.9f, 0.9f)) * PresetResolver.CurrentVMCPreset.LeanAmount;
         var right = new Vector3D<float>(MathF.Cos(yaw), 0, -MathF.Sin(yaw));
         skeletonModifier.LeanSpine(skeleton, MathFactory.YRotation(cameraYRotation) / skeleton->Transform.Rotation.ToQuaternion(), right, -angle);
     }

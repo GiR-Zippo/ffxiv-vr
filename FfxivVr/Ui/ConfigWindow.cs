@@ -83,6 +83,111 @@ public class ConfigWindow : Window
         ImGui.EndChild();
     }
 
+    private void GeneralTab()
+    {
+        if (ImGui.Button(vrLifecycle.IsEnabled() ? "Stop VR" : "Start VR"))
+        {
+            vrStartStop.ToggleVR();
+        }
+        Checkbox("Start VR at game launch if headset is available", ref config.StartVRAtBoot);
+        Checkbox("Keep mouse in game window", ref config.CaptureMouse, "Confines the mouse to the game window while a mouse button is held (camera drag).");
+        Checkbox("Always keep mouse in game window", ref config.CaptureMouseAlways, "Confines the mouse at all times. Blocks ImGui windows outside the game window.");
+        Checkbox("Keep game window always on top", ref config.WindowAlwaysOnTop);
+        Checkbox("Remove game window borders", ref config.WindowBorderless, "Removes the game window's borders and prevents resizing while VR is running (Requires VR restart).");
+        Checkbox("Use new renderer (beta)", ref config.UseSinglePassRender, "Faster, with better sync between the two eyes, but still in beta so there are some graphical glitches (Requires VR restart).");
+    }
+
+    private void ViewTab()
+    {
+        Checkbox("Recenter Camera on View Change", ref config.RecenterOnViewChange, "Recenters the camera when switching between first and third person.");
+        Checkbox("Disable cutscene black bars", ref config.DisableCutsceneLetterbox);
+        ComboDropdown("Switch View Mode when Entering Combat", ["Disabled", "First Person", "Third Person"], ref config.AutoCombatViewMode);
+        Slider("World Scale", ref config.WorldScale);
+        Slider("Gamma", ref config.Gamma, defaultValue: 2.2f);
+    }
+
+    private void UITab()
+    {
+        Slider("UI Distance", ref config.UIDistance);
+        Slider("UI Size", ref config.UISize);
+        Slider("UI Curvature", ref config.UICurvature, defaultValue: 0, min: 0, max: 2f);
+        Checkbox("Keep UI In Front", ref config.KeepUIInFront);
+        Checkbox("Scale the game window to fit on screen", ref config.FitWindowOnScreen);
+        ComboDropdown("Switch HUD layout when starting VR", ["Disabled", "Hud Layout 1", "Hud Layout 2", "Hud Layout 3", "Hud Layout 4"], ref config.VRHudLayout);
+        ComboDropdown("Switch HUD layout when stopping VR", ["Disabled", "Hud Layout 1", "Hud Layout 2", "Hud Layout 3", "Hud Layout 4"], ref config.DefaultHudLayout);
+        Slider("Cutscene Dialogue Box Height", ref config.TalkHeightOffset, defaultValue: 0.25f, min: 0, max: 0.8f, help: "How far to raise the dialogue box during cutscenes.");
+        SliderInt("UI Snap Angle", ref config.UITransitionAngle, min: 0, max: 180, "How far away you need to turn before the UI snaps in front of you. Set to 180 to disable.");
+    }
+
+    private void RenderControlsTab()
+    {
+        using (ImRaii.TabBar("controls-tab"))
+        {
+            using (var tab = ImRaii.TabItem("Layer 1"))
+            {
+                if (tab)
+                {
+                    RenderLayerEditor(0);
+                }
+            }
+            using (var tab = ImRaii.TabItem("Layer 2"))
+            {
+                if (tab)
+                {
+                    RenderLayerEditor(1);
+                }
+            }
+            using (var tab = ImRaii.TabItem("Layer 3"))
+            {
+                if (tab)
+                {
+                    RenderLayerEditor(2);
+                }
+            }
+            using (var tab = ImRaii.TabItem("Layer 4"))
+            {
+                if (tab)
+                {
+                    RenderLayerEditor(3);
+                }
+            }
+            using (var tab = ImRaii.TabItem("Other"))
+            {
+                if (tab)
+                {
+                    Checkbox("Enable Head Mouse Control", ref config.HeadMouseControl, "Use your head to control the mouse cursor.");
+                    Slider("Left Stick Deadzone", ref config.LeftStickDeadzone, defaultValue: 0, min: 0, max: 1);
+                    Slider("Right Stick Deadzone", ref config.RightStickDeadzone, defaultValue: 0, min: 0, max: 1);
+                    Checkbox("Disable VR controllers while hand tracking", ref config.DisableControllersWhenTracking, "Disables controllers while hand tracking is active, prevents hand tracking gestures from triggering buttons.");
+                }
+            }
+        }
+    }
+
+    private void VMCTab()
+    {
+        /*Checkbox("Enable head rotation", ref config.EnableVmcHead, "Master switch for head rotation, visible head and VMC style first person.");
+        Checkbox("Head follows HMD", ref config.HeadFollowsHmd, "Rotates the head bone with the headset, in every first person style.");
+        Checkbox("Show head", ref config.ShowHeadInFirstPerson, "Keeps the head visible in first person, in every first person style.");
+        ImGui.SliderFloat("VMC body yaw limit", ref config.VmcBodyYawLimit, 0f, 180f);*/
+        Checkbox("Calibrate neck", ref config.CalibrateNeck, "Look straight ahead, character idle and facing the same way, then tick once.");
+
+        /*ImGui.NewLine();
+        Checkbox("Body lean", ref config.BodyLean, "Bends the upper body when you lean forward.");
+        ImGui.SliderFloat("Lean torso length", ref config.LeanTorsoLength, 0.2f, 1f);
+        ImGui.SliderFloat("Lean amount", ref config.LeanAmount, -2f, 2f);
+
+        ImGui.NewLine();
+        var style = config.FirstPersonStyleMode;
+        if (ImGui.Combo("First person style", ref style, ["Default (head hidden)", "VMC style (head visible)"], 2)) config.FirstPersonStyleMode = style;
+        ImGui.SliderFloat("VMC forward", ref config.VmcForwardOffset, -0.3f, 0.5f);
+        ImGui.SliderFloat("VMC up", ref config.VmcUpOffset, -0.3f, 0.5f);
+        ImGui.SliderFloat("VMC side", ref config.VmcSideOffset, -0.3f, 0.3f);
+        ImGui.NewLine();
+        Checkbox("Limit head camera", ref config.LimitHeadCamera, "Stops the camera from moving back into the head when you lean back.");
+        ImGui.SliderFloat("Head back limit", ref config.HeadBackLimit, -1.0f, 1.0f);*/
+    }
+
     private void ThirdPersonTab()
     {
         Checkbox("Fixed camera height", ref config.MatchFloorPosition);
@@ -109,30 +214,6 @@ public class ConfigWindow : Window
         Checkbox("Enable hand tracking", ref config.HandTracking, "Uses your headsets hand tracking to control your characters hands and fingers, not all headsets are supported.");
         Checkbox("Enable controller tracking", ref config.ControllerTracking, "Uses the VR controllers to control your characters hands.");
         Checkbox("Enable body tracking", ref config.BodyTracking, "Use upper body tracking data to control your character's upper body, not all headsets are supported.");
-    }
-
-    private void VMCTab()
-    {
-        Checkbox("Enable VMC head", ref config.EnableVmcHead, "Master switch for head rotation, visible head and VMC style first person.");
-        Checkbox("Head follows HMD", ref config.HeadFollowsHmd, "Rotates the head bone with the headset, in every first person style.");
-        Checkbox("Show head", ref config.ShowHeadInFirstPerson, "Keeps the head visible in first person, in every first person style.");
-        ImGui.SliderFloat("VMC body yaw limit", ref config.VmcBodyYawLimit, 0f, 180f);
-        Checkbox("Calibrate neck", ref config.CalibrateNeck, "Look straight ahead, character idle and facing the same way, then tick once.");
-
-        ImGui.NewLine();
-        Checkbox("Body lean", ref config.BodyLean, "Bends the upper body when you lean forward.");
-        ImGui.SliderFloat("Lean torso length", ref config.LeanTorsoLength, 0.2f, 1f);
-        ImGui.SliderFloat("Lean amount", ref config.LeanAmount, -2f, 2f);
-
-        ImGui.NewLine();
-        var style = config.FirstPersonStyleMode;
-        if (ImGui.Combo("First person style", ref style, ["Default (head hidden)", "VMC style (head visible)"], 2)) config.FirstPersonStyleMode = style;
-        ImGui.SliderFloat("VMC forward", ref config.VmcForwardOffset, -0.3f, 0.5f);
-        ImGui.SliderFloat("VMC up", ref config.VmcUpOffset, -0.3f, 0.5f);
-        ImGui.SliderFloat("VMC side", ref config.VmcSideOffset, -0.3f, 0.3f);
-        ImGui.NewLine();
-        Checkbox("Limit head camera", ref config.LimitHeadCamera, "Stops the camera from moving back into the head when you lean back.");
-        ImGui.SliderFloat("Head back limit", ref config.HeadBackLimit, -1.0f, 1.0f);
     }
 
     private void NetworkTab()
@@ -187,41 +268,7 @@ public class ConfigWindow : Window
         }
     }
 
-    private void UITab()
-    {
-        Slider("UI Distance", ref config.UIDistance);
-        Slider("UI Size", ref config.UISize);
-        Slider("UI Curvature", ref config.UICurvature, defaultValue: 0, min: 0, max: 2f);
-        Checkbox("Keep UI In Front", ref config.KeepUIInFront);
-        Checkbox("Scale the game window to fit on screen", ref config.FitWindowOnScreen);
-        ComboDropdown("Switch HUD layout when starting VR", ["Disabled", "Hud Layout 1", "Hud Layout 2", "Hud Layout 3", "Hud Layout 4"], ref config.VRHudLayout);
-        ComboDropdown("Switch HUD layout when stopping VR", ["Disabled", "Hud Layout 1", "Hud Layout 2", "Hud Layout 3", "Hud Layout 4"], ref config.DefaultHudLayout);
-        Slider("Cutscene Dialogue Box Height", ref config.TalkHeightOffset, defaultValue: 0.25f, min: 0, max: 0.8f, help: "How far to raise the dialogue box during cutscenes.");
-        SliderInt("UI Snap Angle", ref config.UITransitionAngle, min: 0, max: 180, "How far away you need to turn before the UI snaps in front of you. Set to 180 to disable.");
-    }
 
-    private void ViewTab()
-    {
-        Checkbox("Recenter Camera on View Change", ref config.RecenterOnViewChange, "Recenters the camera when switching between first and third person.");
-        Checkbox("Disable cutscene black bars", ref config.DisableCutsceneLetterbox);
-        ComboDropdown("Switch View Mode when Entering Combat", ["Disabled", "First Person", "Third Person"], ref config.AutoCombatViewMode);
-        Slider("World Scale", ref config.WorldScale);
-        Slider("Gamma", ref config.Gamma, defaultValue: 2.2f);
-    }
-
-    private void GeneralTab()
-    {
-        if (ImGui.Button(vrLifecycle.IsEnabled() ? "Stop VR" : "Start VR"))
-        {
-            vrStartStop.ToggleVR();
-        }
-        Checkbox("Start VR at game launch if headset is available", ref config.StartVRAtBoot);
-        Checkbox("Keep mouse in game window", ref config.CaptureMouse, "Confines the mouse to the game window while a mouse button is held (camera drag).");
-        Checkbox("Always keep mouse in game window", ref config.CaptureMouseAlways, "Confines the mouse at all times. Blocks ImGui windows outside the game window.");
-        Checkbox("Keep game window always on top", ref config.WindowAlwaysOnTop);
-        Checkbox("Remove game window borders", ref config.WindowBorderless, "Removes the game window's borders and prevents resizing while VR is running (Requires VR restart).");
-        Checkbox("Use new renderer (beta)", ref config.UseSinglePassRender, "Faster, with better sync between the two eyes, but still in beta so there are some graphical glitches (Requires VR restart).");
-    }
 
     private void RenderGameConfig()
     {
@@ -285,51 +332,6 @@ public class ConfigWindow : Window
                 if (ImGui.SliderInt($"##{option}-select", ref value, (int)option.Properties.Minimum, (int)option.Properties.Maximum))
                 {
                     config.SetVRGameSetting(option.GetID(), (uint?)value);
-                }
-            }
-        }
-    }
-
-    private void RenderControlsTab()
-    {
-        using (ImRaii.TabBar("controls-tab"))
-        {
-            using (var tab = ImRaii.TabItem("Layer 1"))
-            {
-                if (tab)
-                {
-                    RenderLayerEditor(0);
-                }
-            }
-            using (var tab = ImRaii.TabItem("Layer 2"))
-            {
-                if (tab)
-                {
-                    RenderLayerEditor(1);
-                }
-            }
-            using (var tab = ImRaii.TabItem("Layer 3"))
-            {
-                if (tab)
-                {
-                    RenderLayerEditor(2);
-                }
-            }
-            using (var tab = ImRaii.TabItem("Layer 4"))
-            {
-                if (tab)
-                {
-                    RenderLayerEditor(3);
-                }
-            }
-            using (var tab = ImRaii.TabItem("Other"))
-            {
-                if (tab)
-                {
-                    Checkbox("Enable Head Mouse Control", ref config.HeadMouseControl, "Use your head to control the mouse cursor.");
-                    Slider("Left Stick Deadzone", ref config.LeftStickDeadzone, defaultValue: 0, min: 0, max: 1);
-                    Slider("Right Stick Deadzone", ref config.RightStickDeadzone, defaultValue: 0, min: 0, max: 1);
-                    Checkbox("Disable VR controllers while hand tracking", ref config.DisableControllersWhenTracking, "Disables controllers while hand tracking is active, prevents hand tracking gestures from triggering buttons.");
                 }
             }
         }

@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using ECommons;
 using ECommons.Configuration;
@@ -51,6 +52,7 @@ public class MainWindow : Window
     private static bool _focus = false;
     private int _selPreset = 0;
     private string _newBone = "";
+    public List<Tuple<string, System.Action>> Tabs;
 
     public unsafe MainWindow(
         Configuration configuration,
@@ -63,6 +65,12 @@ public class MainWindow : Window
         this._config = configuration;
         this._vrLifecycle = vrLifecycle;
         this._vrStartStop = vrStartStop;
+
+        Tabs = [
+            Tuple.Create("Rules", DrawRules),
+            Tuple.Create("Bone Presets", DrawBonePresets),
+            Tuple.Create("First Person", DrawFPVPresets)
+        ];
     }
 
     public override void Draw()
@@ -90,14 +98,21 @@ public class MainWindow : Window
             _config.EnablePresets = enabled;
             _config.Save();
         }
-        DrawRules();
 
-        ImGui.Separator();
-
-
-
-        ImGui.Separator();
-        DrawPresets();
+        using (ImRaii.TabBar("tabs"))
+        {
+            Tabs.ForEach((tab) =>
+            {
+                var (title, render) = tab;
+                using (var shouldRender = ImRaii.TabItem(title))
+                {
+                    if (shouldRender)
+                    {
+                        render();
+                    }
+                }
+            });
+        }
     }
 
     public void ProfileSelectorCommon(System.Action before = null, System.Action after = null)
@@ -305,13 +320,12 @@ public class MainWindow : Window
         }
     }
 
-
     private void DrawRuleFolder(Profile currentProfile, List<ApplyRule> rulesList,out System.Action postAction, string extra)
     {
         ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, Utils.CellPadding);
         _dragDrop.Begin();
 
-        if (ImGui.BeginTable($"##rules", 3 + 9, ImGuiTableFlags.RowBg | ImGuiTableFlags.Borders | ImGuiTableFlags.Resizable | ImGuiTableFlags.Reorderable))
+        if (ImGui.BeginTable($"##rules", 3 + 10, ImGuiTableFlags.RowBg | ImGuiTableFlags.Borders | ImGuiTableFlags.Resizable | ImGuiTableFlags.Reorderable))
         {
             ImGui.TableSetupColumn("  ", ImGuiTableColumnFlags.NoResize | ImGuiTableColumnFlags.WidthFixed);
             ImGui.TableSetupColumn("State");
@@ -329,7 +343,8 @@ public class MainWindow : Window
             ImGui.TableSetupColumn("Mount");
             //ImGui.TableSetupColumn("Delays");
 
-            ImGui.TableSetupColumn("Preset");
+            ImGui.TableSetupColumn("Bones");
+            ImGui.TableSetupColumn("First Person");
             ImGui.TableSetupColumn(" ", ImGuiTableColumnFlags.NoResize | ImGuiTableColumnFlags.WidthFixed);
             ImGui.TableHeadersRow();
 
@@ -814,8 +829,7 @@ public class MainWindow : Window
                 filterCnt++;
 
                 ImGui.TableNextColumn();
-
-               {
+                {
                     //Preset
                     ImGuiEx.SetNextItemFullWidth();
                     if (ImGui.BeginCombo("##preset", rule.SelectedPresets.PrintRange(out var fullList, "- None -"), ImGuiComboFlags.HeightLarge))
@@ -849,6 +863,40 @@ public class MainWindow : Window
                     filterCnt++;
                 }
 
+                ImGui.TableNextColumn();
+                {
+                    //VMC Preset
+                    ImGuiEx.SetNextItemFullWidth();
+                    if (ImGui.BeginCombo("##vmcpreset", rule.SelectedVMCPresets.PrintRange(out var fullList, "- None -"), ImGuiComboFlags.HeightLarge))
+                    {
+                        FiltersSelection();
+                        var designs = currentProfile.GetVMCPresetsUnion().OrderBy(x => x.Name);
+                        foreach (var x in designs)
+                        {
+                            var name = x.Name;
+                            if (Filters[filterCnt].Length > 0 && !name.Contains(Filters[filterCnt], StringComparison.OrdinalIgnoreCase)) continue;
+                            if (_onlySelected[filterCnt] && !rule.SelectedVMCPresets.Contains(name)) continue;
+                            if (x.GetVMCFolder(currentProfile)?.HiddenFromSelection == true) continue;
+                            if (ImGuiEx.CollectionCheckbox($"{x.Name}##{x.GUID}", x.Name, rule.SelectedVMCPresets))
+                            {
+                                rule.StickyRandom = Random.Shared.Next(0, rule.SelectedVMCPresets.Count);
+                            }
+                        }
+                        foreach (var x in rule.SelectedVMCPresets)
+                        {
+                            if (designs.Any(d => d.Name == x && d.GetVMCFolder(currentProfile)?.HiddenFromSelection != true)) continue;
+                            ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudRed);
+                            if (ImGuiEx.CollectionCheckbox($"{x}", x, rule.SelectedVMCPresets, false, true))
+                            {
+                                rule.StickyRandom = Random.Shared.Next(0, rule.SelectedVMCPresets.Count);
+                            }
+                            ImGui.PopStyleColor();
+                        }
+                        ImGui.EndCombo();
+                    }
+                    if (fullList != null) ImGuiEx.Tooltip(RandomNotice + fullList);
+                    filterCnt++;
+                }
 
                 ImGui.TableNextColumn();
                 //Delete
@@ -893,104 +941,183 @@ public class MainWindow : Window
         ImGui.PopStyleVar();
     }
 
-    private void DrawPresets()
+    private void DrawBonePresets()
     {
         var ch = false;
-        if (ImGui.CollapsingHeader("Presets", ImGuiTreeNodeFlags.DefaultOpen))
+
+        ImGui.Spacing();
+        ImGui.Separator();
+
+        var presets = _config.CurrentProfile.Presets;
+        if (presets.Count == 0) { presets.Add(new Preset { Name = "Default" }); ch = true; }
+        _selPreset = Math.Clamp(_selPreset, 0, presets.Count - 1);
+
+        // ---- Preset-Auswahl ----
+        ImGui.Text("Presets");
+        ImGui.SetNextItemWidth(180f);
+        if (ImGui.BeginCombo("##preset", presets[_selPreset].Name))
         {
-            ImGui.Spacing();
-            ImGui.Separator();
-
-            var presets = _config.CurrentProfile.Presets;
-            if (presets.Count == 0) { presets.Add(new Preset { Name = "Default" }); ch = true; }
-            _selPreset = Math.Clamp(_selPreset, 0, presets.Count - 1);
-
-            // ---- Preset-Auswahl ----
-            ImGui.Text("Presets");
-            ImGui.SetNextItemWidth(180f);
-            if (ImGui.BeginCombo("##preset", presets[_selPreset].Name))
-            {
-                for (int i = 0; i < presets.Count; i++)
-                    if (ImGui.Selectable(presets[i].Name, i == _selPreset)) _selPreset = i;
-                ImGui.EndCombo();
-            }
-            ImGui.SameLine();
-            if (ImGui.SmallButton("+"))
-            {
-                presets.Add(new Preset { Name = UniqueName("Preset") });
-                _selPreset = presets.Count - 1; ch = true;
-            }
-            ImGui.SameLine();
-            if (ImGui.SmallButton("Copy"))
-            {
-                var src = presets[_selPreset];
-                presets.Add(new Preset { Name = UniqueName(src.Name), Bones = new(src.Bones, StringComparer.OrdinalIgnoreCase) });
-                _selPreset = presets.Count - 1; ch = true;
-            }
-            ImGui.SameLine();
-            ImGui.BeginDisabled(presets.Count <= 1);
-            if (ImGui.SmallButton("-"))
-            {
-                var gone = presets[_selPreset].Name;
-                presets.RemoveAt(_selPreset);
-                foreach (var r in presets.Where(r => r.Name == gone)) r.Name = "";
-                _selPreset = 0; ch = true;
-            }
-            ImGui.EndDisabled();
-
-            var p = presets[_selPreset];
-
-            // ---- Umbenennen (Regeln ziehen mit) ----
-            var name = p.Name;
-            ImGui.SetNextItemWidth(180f);
-            if (ImGui.InputText("Name", ref name, 64) && name.Length > 0
-                && !presets.Any(x => x != p && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-            {
-                foreach (var r in presets.Where(r => r.Name == p.Name)) r.Name = name;
-                p.Name = name; ch = true;
-            }
-
-            // ---- Bones nach Gruppen ----
-            if (ImGui.SmallButton("All")) { foreach (var b in HumanBones.Groups.Values.SelectMany(x => x)) p.Bones.Add(b); ch = true; }
-            ImGui.SameLine();
-            if (ImGui.SmallButton("None")) { p.Bones.Clear(); ch = true; }
-
-            var grouped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var (g, bones) in HumanBones.Groups)
-            {
-                foreach (var b in bones) grouped.Add(b);
-                var n = bones.Count(p.Bones.Contains);
-                ImGui.PushID(g);
-                if (ImGui.CollapsingHeader($"{g} ({n}/{bones.Length})###grp"))
-                {
-                    if (ImGui.SmallButton("all")) { foreach (var b in bones) p.Bones.Add(b); ch = true; }
-                    ImGui.SameLine();
-                    if (ImGui.SmallButton("none")) { foreach (var b in bones) p.Bones.Remove(b); ch = true; }
-                    foreach (var b in bones)
-                    {
-                        var on = p.Bones.Contains(b);
-                        if (ImGui.Checkbox(b, ref on)) { if (on) p.Bones.Add(b); else p.Bones.Remove(b); ch = true; }
-                    }
-                }
-                ImGui.PopID();
-            }
-
-            // ---- Eigene Bones ----
-            ImGui.Text("Additional Bones");
-            foreach (var b in p.Bones.Where(b => !grouped.Contains(b)).OrderBy(b => b).ToList())
-            {
-                ImGui.BulletText(b);
-                ImGui.SameLine();
-                if (ImGui.SmallButton($"x##o_{b}")) { p.Bones.Remove(b); ch = true; }
-            }
-            ImGui.SetNextItemWidth(160f);
-            ImGui.InputText("##newbone", ref _newBone, 64);
-            ImGui.SameLine();
-            if (ImGui.SmallButton("Add") && _newBone.Trim().Length > 0)
-            {
-                p.Bones.Add(_newBone.Trim()); _newBone = ""; ch = true;
-            }
+            for (int i = 0; i < presets.Count; i++)
+                if (ImGui.Selectable(presets[i].Name, i == _selPreset)) _selPreset = i;
+            ImGui.EndCombo();
         }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("+"))
+        {
+            presets.Add(new Preset { Name = UniqueName("Preset") });
+            _selPreset = presets.Count - 1; ch = true;
+        }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Copy"))
+        {
+            var src = presets[_selPreset];
+            presets.Add(new Preset { Name = UniqueName(src.Name), Bones = new(src.Bones, StringComparer.OrdinalIgnoreCase) });
+            _selPreset = presets.Count - 1; ch = true;
+        }
+        ImGui.SameLine();
+        ImGui.BeginDisabled(presets.Count <= 1);
+        if (ImGui.SmallButton("-"))
+        {
+            var gone = presets[_selPreset].Name;
+            presets.RemoveAt(_selPreset);
+            foreach (var r in presets.Where(r => r.Name == gone)) r.Name = "";
+            _selPreset = 0; ch = true;
+        }
+        ImGui.EndDisabled();
+
+        var p = presets[_selPreset];
+
+        // ---- Umbenennen (Regeln ziehen mit) ----
+        var name = p.Name;
+        ImGui.SetNextItemWidth(180f);
+        if (ImGui.InputText("Name", ref name, 64) && name.Length > 0
+            && !presets.Any(x => x != p && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            foreach (var r in presets.Where(r => r.Name == p.Name)) r.Name = name;
+            p.Name = name; ch = true;
+        }
+
+        // ---- Bones nach Gruppen ----
+        if (ImGui.SmallButton("All")) { foreach (var b in HumanBones.Groups.Values.SelectMany(x => x)) p.Bones.Add(b); ch = true; }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("None")) { p.Bones.Clear(); ch = true; }
+
+        var grouped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (g, bones) in HumanBones.Groups)
+        {
+            foreach (var b in bones) grouped.Add(b);
+            var n = bones.Count(p.Bones.Contains);
+            ImGui.PushID(g);
+            if (ImGui.CollapsingHeader($"{g} ({n}/{bones.Length})###grp"))
+            {
+                if (ImGui.SmallButton("all")) { foreach (var b in bones) p.Bones.Add(b); ch = true; }
+                ImGui.SameLine();
+                if (ImGui.SmallButton("none")) { foreach (var b in bones) p.Bones.Remove(b); ch = true; }
+                foreach (var b in bones)
+                {
+                    var on = p.Bones.Contains(b);
+                    if (ImGui.Checkbox(b, ref on)) { if (on) p.Bones.Add(b); else p.Bones.Remove(b); ch = true; }
+                }
+            }
+            ImGui.PopID();
+        }
+
+        // ---- Eigene Bones ----
+        ImGui.Text("Additional Bones");
+        foreach (var b in p.Bones.Where(b => !grouped.Contains(b)).OrderBy(b => b).ToList())
+        {
+            ImGui.BulletText(b);
+            ImGui.SameLine();
+            if (ImGui.SmallButton($"x##o_{b}")) { p.Bones.Remove(b); ch = true; }
+        }
+        ImGui.SetNextItemWidth(160f);
+        ImGui.InputText("##newbone", ref _newBone, 64);
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Add") && _newBone.Trim().Length > 0)
+            p.Bones.Add(_newBone.Trim()); _newBone = ""; ch = true;
+        if (ch) _config.Save();
+    }
+
+    private void DrawFPVPresets()
+    {
+        var ch = false;
+
+        ImGui.Spacing();
+        ImGui.Separator();
+
+        var presets = _config.CurrentProfile.VMCPresets;
+        if (presets.Count == 0) { presets.Add(new VMCPreset { Name = "Default" }); ch = true; }
+        _selPreset = Math.Clamp(_selPreset, 0, presets.Count - 1);
+
+        // ---- Preset-Auswahl ----
+        ImGui.Text("Presets");
+        ImGui.SetNextItemWidth(180f);
+        if (ImGui.BeginCombo("##preset", presets[_selPreset].Name))
+        {
+            for (int i = 0; i < presets.Count; i++)
+                if (ImGui.Selectable(presets[i].Name, i == _selPreset)) _selPreset = i;
+            ImGui.EndCombo();
+        }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("+"))
+        {
+            presets.Add(new VMCPreset { Name = UniqueName("Preset") });
+            _selPreset = presets.Count - 1; ch = true;
+        }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Copy"))
+        {
+            var src = presets[_selPreset];
+            var cPreset = JsonConvert.DeserializeObject<VMCPreset>(JsonConvert.SerializeObject(src));
+            cPreset.Name = UniqueName(src.Name);
+            presets.Add(cPreset);
+            _selPreset = presets.Count - 1; ch = true;
+        }
+        ImGui.SameLine();
+        ImGui.BeginDisabled(presets.Count <= 1);
+        if (ImGui.SmallButton("-"))
+        {
+            var gone = presets[_selPreset].Name;
+            presets.RemoveAt(_selPreset);
+            foreach (var r in presets.Where(r => r.Name == gone)) r.Name = "";
+            _selPreset = 0; ch = true;
+        }
+        ImGui.EndDisabled();
+
+        var p = presets[_selPreset];
+
+        // ---- Umbenennen (Regeln ziehen mit) ----
+        var name = p.Name;
+        ImGui.SetNextItemWidth(180f);
+        if (ImGui.InputText("Name", ref name, 64) && name.Length > 0
+            && !presets.Any(x => x != p && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            foreach (var r in presets.Where(r => r.Name == p.Name)) r.Name = name;
+            p.Name = name; ch = true;
+        }
+
+        ImGui.Separator();
+
+        Checkbox("Enable head rotation", ref p.EnableVmcHead, "Master switch for head rotation, visible head and VMC style first person.");
+        Checkbox("Head follows HMD", ref p.HeadFollowsHmd, "Rotates the head bone with the headset, in every first person style.");
+        Checkbox("Show head", ref p.ShowHeadInFirstPerson, "Keeps the head visible in first person, in every first person style.");
+        ImGui.SliderFloat("VMC body yaw limit", ref p.VmcBodyYawLimit, 0f, 180f);
+
+        ImGui.NewLine();
+        Checkbox("Body lean", ref p.BodyLean, "Bends the upper body when you lean forward.");
+        ImGui.SliderFloat("Lean torso length", ref p.LeanTorsoLength, 0.2f, 1f);
+        ImGui.SliderFloat("Lean amount", ref p.LeanAmount, -2f, 2f);
+
+        ImGui.NewLine();
+        var style = p.FirstPersonStyleMode;
+        if (ImGui.Combo("First person style", ref style, ["Default (head hidden)", "VMC style (head visible)"], 2)) p.FirstPersonStyleMode = style;
+        ImGui.SliderFloat("VMC forward", ref p.VmcForwardOffset, -0.3f, 0.5f);
+        ImGui.SliderFloat("VMC up", ref p.VmcUpOffset, -0.3f, 0.5f);
+        ImGui.SliderFloat("VMC side", ref p.VmcSideOffset, -0.3f, 0.3f);
+        ImGui.NewLine();
+        Checkbox("Limit head camera", ref p.LimitHeadCamera, "Stops the camera from moving back into the head when you lean back.");
+        ImGui.SliderFloat("Head back limit", ref p.HeadBackLimit, -1.0f, 1.0f);
+
         if (ch) _config.Save();
     }
 
@@ -1002,7 +1129,30 @@ public class MainWindow : Window
     }
 
     #region Elements
+    private void Checkbox(string label, ref bool value, string? help = null)
+    {
+        var tempValue = value;
+        if (ImGui.Checkbox(label, ref tempValue))
+        {
+            value = tempValue;
+            _config.Save();
+        }
+        Tooltip(help);
+    }
 
+    private void Tooltip(string? help = null)
+    {
+        if (help is string helpMessage)
+        {
+            if (ImGui.IsItemHovered())
+            {
+                using (ImRaii.Tooltip())
+                {
+                    ImGui.Text(helpMessage);
+                }
+            }
+        }
+    }
     private static void CollapsingHeaderClicked(Profile profile, int ruleFolderIndex, ApplyRuleFolder ruleFolder)
     {
         if (ImGui.IsItemHovered() && ImGui.IsItemClicked(ImGuiMouseButton.Right)) ImGui.OpenPopup($"Folder{ruleFolder?.GUID}");

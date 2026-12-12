@@ -1,5 +1,7 @@
 using Dalamud.Game.Config;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using FfxivVr.config;
+using FfxivVr.game.PresetSystem;
 using System;
 using System.Numerics;
 
@@ -38,9 +40,9 @@ public unsafe class FirstPersonManager(
         conditions->Jumping61; // Gold Saucer juming fountains
     }
     public bool IsFirstPerson { get; private set; } = false;
-    public bool UseVmcStyle => configuration.EnableVmcHead && IsFirstPerson && configuration.FirstPersonStyleMode == (int)Configuration.FirstPersonStyle.Vmc;
-    public bool HeadFollowsHmd => configuration.EnableVmcHead;
-    public bool ShowHead => configuration.EnableVmcHead && IsFirstPerson && (configuration.ShowHeadInFirstPerson || UseVmcStyle);
+    public bool UseVmcStyle => PresetResolver.CurrentVMCPreset.EnableVmcHead && IsFirstPerson && PresetResolver.CurrentVMCPreset.FirstPersonStyleMode == (int)VMCPreset.FirstPersonStyle.Vmc;
+    public bool HeadFollowsHmd => PresetResolver.CurrentVMCPreset.EnableVmcHead;
+    public bool ShowHead => PresetResolver.CurrentVMCPreset.EnableVmcHead && IsFirstPerson && (PresetResolver.CurrentVMCPreset.ShowHeadInFirstPerson || UseVmcStyle);
 
     private bool? WasInCombat = null;
     public void Update()
@@ -101,7 +103,7 @@ public unsafe class FirstPersonManager(
 
     private bool ShouldUpdateHeadRotation()
     {
-        return (configuration.EnableHeadRelativeMovement || UseVmcStyle) && IsFirstPerson && !DisableBodyRotation();
+        return (configuration.EnableHeadRelativeMovement || !UseVmcStyle) && IsFirstPerson && !DisableBodyRotation();
     }
 
     private uint StandardMoveMode = 0;
@@ -173,9 +175,9 @@ public unsafe class FirstPersonManager(
             var moved = lastPosition is { } lp && ((Vector3)p - lp).LengthSquared() > 0.0001f;
             lastPosition = p;
             movingFrames = moved ? 15 : Math.Max(0, movingFrames - 1);
-            if (configuration.EnableVmcHead && movingFrames == 0)
+            if (PresetResolver.CurrentVMCPreset.EnableVmcHead && movingFrames == 0)
             {
-                var limit = float.DegreesToRadians(configuration.VmcBodyYawLimit);
+                var limit = float.DegreesToRadians(PresetResolver.CurrentVMCPreset.VmcBodyYawLimit);
                 var diff = Wrap(headYaw - character->Rotation);
                 if (MathF.Abs(diff) > limit)
                 {

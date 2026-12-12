@@ -87,27 +87,27 @@ public class Configuration : IPluginConfiguration
     public bool EnableDebug = false;
 
     #region VMC Head
-    public enum FirstPersonStyle
+    /*public enum FirstPersonStyle
     {
         Default = 0,
         Vmc = 1,
     }
 
-    public bool EnableVmcHead = false;
-    public int FirstPersonStyleMode = (int)FirstPersonStyle.Default;
-    public bool HeadFollowsHmd = false;
-    public bool ShowHeadInFirstPerson = false;
-    public bool BodyLean = false;
+    [NonSerialized] public bool EnableVmcHead = false;
+    [NonSerialized] public int FirstPersonStyleMode = (int)VMCPreset.FirstPersonStyle.Default;
+    [NonSerialized] public bool HeadFollowsHmd = false;
+    [NonSerialized] public bool ShowHeadInFirstPerson = false;
+    [NonSerialized] public bool BodyLean = false;
 
-    public bool LimitHeadCamera = true;
-    public float HeadBackLimit = 0.1f;
+    [NonSerialized] public bool LimitHeadCamera = true;
+    [NonSerialized] public float HeadBackLimit = 0.1f;
 
-    public float VmcSideOffset = 0f;
-    public float VmcUpOffset = 0.1f;
-    public float VmcForwardOffset = 0.12f;
-    public float VmcBodyYawLimit = 60f;
-    public float LeanTorsoLength = 0.45f;
-    public float LeanAmount = 1f;
+    [NonSerialized] public float VmcSideOffset = 0f;
+    [NonSerialized] public float VmcUpOffset = 0.1f;
+    [NonSerialized] public float VmcForwardOffset = 0.12f;
+    [NonSerialized] public float VmcBodyYawLimit = 60f;
+    [NonSerialized] public float LeanTorsoLength = 0.45f;
+    [NonSerialized] public float LeanAmount = 1f;*/
 
     public float[]? NeckFix = null;
 

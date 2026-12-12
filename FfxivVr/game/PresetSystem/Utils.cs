@@ -71,6 +71,15 @@ public static class Utils
         return null;
     }
 
+    public static PresetFolder? GetVMCFolder(this VMCPreset preset, Profile profile)
+    {
+        foreach (var x in profile.PresetsFolders)
+        {
+            if (x.VMCPresets.Any(z => z == preset)) return x;
+        }
+        return null;
+    }
+
     public static Profile? GetProfileByCID(Configuration config, ulong CID)
     {
         if (CID == 0) return null;

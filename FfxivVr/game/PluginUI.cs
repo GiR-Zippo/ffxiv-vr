@@ -1,7 +1,6 @@
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using ECommons.Automation.LegacyTaskManager;
-using ECommons.Configuration;
 using ECommons.DalamudServices;
 using ECommons.Events;
 using ECommons.EzEventManager;
@@ -14,7 +13,6 @@ using FfxivVr.game.PresetSystem.Enums;
 using FfxivVr.Ui;
 using System.Collections.Generic;
 using System.Linq;
-using static FFXIVClientStructs.FFXIV.Client.UI.Misc.BannerHelper.Delegates;
 
 namespace FfxivVR;
 
@@ -48,6 +46,7 @@ public class PluginUI(
         pluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUI;
 
         ProperOnLogin.RegisterInteractable(OnLogin, true);
+        new EzLogout(Logout);
         new EzFrameworkUpdate(OnUpdate);
         TaskManager = new()
         {
@@ -71,6 +70,11 @@ public class PluginUI(
             configuration.CurrentProfile = profile;
             configuration.Save();
         }
+    }
+
+    private void Logout()
+    {
+        configuration.Save();
     }
 
     private unsafe void OnUpdate()
@@ -152,10 +156,13 @@ public class PluginUI(
                     if (rule != null && rule.SelectedPresets.Count > 0)
                     {
                         var preset = profile.GetPresetsUnion().FirstOrDefault(s => s.Name == rule.SelectedPresets[0]);
+                        var vmcpreset = profile.GetVMCPresetsUnion().FirstOrDefault(s => s.Name == rule.SelectedVMCPresets[0]);
                         if (preset != null)
-                        {
                             PresetResolver.CurrentPreset = preset;
-                        }
+                        if (vmcpreset != null)
+                            PresetResolver.CurrentVMCPreset = vmcpreset;
+                        else
+                            PresetResolver.CurrentVMCPreset = new();
                     }
                 }
             }
