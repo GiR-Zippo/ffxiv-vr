@@ -1,0 +1,12 @@
+using System;
+using System.Collections.Generic;
+
+namespace FfxivVr.config;
+
+public class PresetFolder
+{
+    [NonSerialized] internal string GUID = Guid.NewGuid().ToString();
+    public string Name = "";
+    public List<Preset> Presets = [];
+    public bool HiddenFromSelection = false;
+}

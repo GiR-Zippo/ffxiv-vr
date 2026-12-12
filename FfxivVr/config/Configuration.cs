@@ -1,4 +1,5 @@
 using Dalamud.Configuration;
+using FfxivVr.config;
 using System;
 using System.Collections.Generic;
 
@@ -21,6 +22,7 @@ public class Configuration : IPluginConfiguration
     public bool FitWindowOnScreen = true;
     public bool CaptureMouse = true;
     public bool CaptureMouseAlways = false;
+    public bool MotionTrackingInThirdPerson = false;
     public bool HandTracking = false;
     public bool BodyTracking = false;
     public bool ControllerTracking = false;
@@ -121,6 +123,12 @@ public class Configuration : IPluginConfiguration
     public bool BoneSyncReceive = true;
     public float BoneSyncMaxDistance = 50f;
     public float BoneSyncBlend = 1f;
+    #endregion
+
+    #region BonePresets
+    public bool EnablePresets { get; set; } = false;
+    public List<ApplyRule> LastRule = [];
+    public Profile CurrentProfile = new();
     #endregion
 
     public uint? GetVRGameSetting(string id)

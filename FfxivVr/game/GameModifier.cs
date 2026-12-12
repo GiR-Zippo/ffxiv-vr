@@ -110,8 +110,6 @@ public unsafe class GameModifier(
         }
     }
 
-    private Vector2D<float>? leanOrigin;
-
     internal void LeanBody(Vector3D<float> position, Quaternion<float> orientation, float cameraYRotation, Vector2D<float> origin)
     {
         var cb = gameState.GetCharacterBase();
@@ -133,7 +131,7 @@ public unsafe class GameModifier(
         return c->Rotation - System.MathF.PI;
     }
 
-    internal void UpdateMotionControls(VRInputData vrInputData, RuntimeAdjustments runtimeAdjustments, float cameraYRotation)
+    internal void UpdateMotionControls(VRInputData vrInputData, RuntimeAdjustments runtimeAdjustments, float cameraYRotation, Vector3D<float> handOrigin)
     {
         var characterBase = gameState.GetCharacterBase();
         if (characterBase == null)
@@ -156,6 +154,7 @@ public unsafe class GameModifier(
         {
             return;
         }
+
         if (configuration.BodyTracking && vrInputData.BodyJoints is { } bodyJoints)
         {
             bodySkeletonModifier.Apply(pose, structure, skeletonRotation, bodyJoints, vrInputData.HandPose);
@@ -166,7 +165,7 @@ public unsafe class GameModifier(
         }
         else if (configuration.ControllerTracking && vrInputData.PalmPose.HasData())
         {
-            controllerTrackingSkeletonModifier.Apply(pose, structure, skeletonRotation, head, vrInputData.PalmPose);
+            controllerTrackingSkeletonModifier.Apply(pose, structure, skeletonRotation, head, vrInputData.PalmPose, handOrigin);
         }
     }
 

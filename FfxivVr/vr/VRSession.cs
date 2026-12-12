@@ -3,11 +3,12 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
-using Serilog;
+using FfxivVr.game.PresetSystem;
 using Silk.NET.Maths;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using CSRay = FFXIVClientStructs.FFXIV.Client.Graphics.Ray;
 
 namespace FfxivVR;
@@ -116,19 +117,26 @@ public unsafe class VRSession(
         var applyHead = firstPersonManager.HeadFollowsHmd && !bodyTracked;
 
         var eyeCenter = (phase.Views[Eye.Left.ToIndex()].Pose.Position.ToVector3D() + phase.Views[Eye.Right.ToIndex()].Pose.Position.ToVector3D()) / 2 / configuration.WorldScale;
+
+        //check agains preset
+        bool Allow(params string[] bones) => PresetResolver.CurrentPreset == null || bones.Any(PresetResolver.CurrentPreset.Bones.Contains);
+
         if (applyHead)
         {
             headReference.Update(eyeCenter, configuration.CalibrateNeck);
         }
-        if (applyHead && configuration.BodyLean && headReference.Origin is { } origin)
+        if (applyHead && Allow("j_sebo_a", "j_sebo_b", "j_sebo_c") && configuration.BodyLean && headReference.Origin is { } origin)
         {
             gameModifier.LeanBody(eyeCenter, hmd, headYaw, origin);
         }
-        if (EnableMotionTracking())
+        if (EnableMotionTracking() && Allow("j_ude_a_l", "j_ude_a_r", "j_te_l", "j_te_r"))
         {
-            gameModifier.UpdateMotionControls(phase.VRInputData, vrSystem.RuntimeAdjustments, gameCamera.GetYRotation());
+            var fp = firstPersonManager.IsFirstPerson;
+            gameModifier.UpdateMotionControls(phase.VRInputData, vrSystem.RuntimeAdjustments,
+                fp ? gameCamera.GetYRotation() : headYaw,
+                fp ? Vector3D<float>.Zero : eyeCenter * configuration.WorldScale);
         }
-        if (applyHead)
+        if (applyHead && Allow("j_kubi", "j_kao"))
         {
             gameModifier.RotateHead(hmd, headYaw);
         }
@@ -149,11 +157,9 @@ public unsafe class VRSession(
 
     private bool EnableMotionTracking()
     {
-        if (debugging.AlwaysMotionControls)
-        {
-            return true;
-        }
-        return firstPersonManager.IsFirstPerson && (!configuration.DisableMotionTrackingInCombat || !Conditions.Instance()->InCombat);
+        if (debugging.AlwaysMotionControls) return true;
+        if (!firstPersonManager.IsFirstPerson && !configuration.MotionTrackingInThirdPerson) return false;
+        return !configuration.DisableMotionTrackingInCombat || !Conditions.Instance()->InCombat;
     }
 
     public void OnStartUI()
@@ -165,7 +171,6 @@ public unsafe class VRSession(
     {
         renderStrategy.OnStartUIRender(eye);
     }
-
 
     public float OnStartGameLoop()
     {

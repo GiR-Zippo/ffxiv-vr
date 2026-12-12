@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace FfxivVR;
 
 public static class HumanBones
@@ -42,4 +44,15 @@ public static class HumanBones
     public static string PinkyFingerRightB = "j_ko_b_r";
 
     public static string WeaponBoneSubstring = "buki";
+
+    public static readonly Dictionary<string, string[]> Groups = new()
+    {
+        ["Head/Neck"] = [Neck],
+        ["Spine"] = [SpineA, SpineB, SpineC],
+        ["Shoulders"] = [ShoulderLeft, ShoulderRight],
+        ["Arms"] = [ArmLeft, ForearmLeft, ArmRight, ForearmRight],
+        ["Hands"] = [HandLeft, HandRight],
+        ["Finger L"] = [ThumbLeftA, ThumbLeftB, IndexFingerLeftA, IndexFingerLeftB, MiddleFingerLeftA, MiddleFingerLeftB, RingFingerLeftA, RingFingerLeftB, PinkyFingerLeftA, PinkyFingerLeftB],
+        ["Finger R"] = [ThumbRightA, ThumbRightB, IndexFingerRightA, IndexFingerRightB, MiddleFingerRightA, MiddleFingerRightB, RingFingerRightA, RingFingerRightB, PinkyFingerRightA, PinkyFingerRightB],
+    };
 }

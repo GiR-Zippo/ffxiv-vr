@@ -493,10 +493,14 @@
         "resolved": "9.0.0",
         "contentHash": "qd01+AqPhbAG14KtdtIqFk+cxHQFZ/oqRSCoxU1F+Q6Kv0cl726sl7RzU9yLFGd4BUOKdN4XojXF0pQf/R6YeA=="
       },
+      "ecommons": {
+        "type": "Project"
+      },
       "ffxivvr": {
         "type": "Project",
         "dependencies": {
           "DalamudPackager": "[15.0.0, )",
+          "ECommons": "[3.2.1.28, )",
           "Microsoft.Extensions.Hosting": "[9.0.0, )",
           "OpenXR.Loader": "[1.0.10.2, )",
           "Silk.NET.Direct3D11": "[2.21.0, )",

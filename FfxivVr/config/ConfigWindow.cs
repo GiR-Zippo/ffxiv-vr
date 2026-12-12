@@ -1,5 +1,4 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Game.Text;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using System;
@@ -101,6 +100,7 @@ public class ConfigWindow : Window
         Checkbox("Hide Body", ref config.HideBodyInFirstPerson, "Hides your character's body.");
         Checkbox("Prevent camera from changing flying height", ref config.DisableCameraDirectionFlying);
         Checkbox("Disable motion tracking in combat", ref config.DisableMotionTrackingInCombat, "Disables all motion tracking when in combat.");
+        Checkbox("Motion tracking in third person", ref config.MotionTrackingInThirdPerson, "Arms follow the controllers in third person.");
         Checkbox("Enable hand tracking", ref config.HandTracking, "Uses your headsets hand tracking to control your characters hands and fingers, not all headsets are supported.");
         Checkbox("Enable controller tracking", ref config.ControllerTracking, "Uses the VR controllers to control your characters hands.");
         Checkbox("Enable body tracking", ref config.BodyTracking, "Use upper body tracking data to control your character's upper body, not all headsets are supported.");

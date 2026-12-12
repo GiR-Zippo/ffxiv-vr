@@ -33,6 +33,7 @@ public unsafe class AppFactory
     [PluginService] public static INamePlateGui NamePlateGui { get; set; } = null!;
     [PluginService] public static IDtrBar DtrBar { get; set; } = null!;
     [PluginService] public static IAddonLifecycle AddonLifecycle { get; set; } = null!;
+    [PluginService] public static IDataManager DataManager { get; set; } = null!;
     [PluginService] public static DalamudConfiguration DalamudConfiguration { get; set; } = null!;
     [PluginService] public static InterfaceManager InterfaceManager { get; set; } = null!;
 
@@ -76,6 +77,7 @@ public unsafe class AppFactory
         builder.Services.AddSingleton(NamePlateGui);
         builder.Services.AddSingleton(DtrBar);
         builder.Services.AddSingleton(AddonLifecycle);
+        builder.Services.AddSingleton(DataManager);
         builder.Services.AddSingleton<IInterfaceManager>(new DalamudInterfaceManager(InterfaceManager));
 
         builder.Services.AddSingleton<CommandHander>();
