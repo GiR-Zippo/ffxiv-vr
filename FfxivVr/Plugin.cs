@@ -41,5 +41,6 @@ public sealed class Plugin : IDalamudPlugin
     public void Dispose()
     {
         AppHost.Dispose();
+        ECommonsMain.Dispose();
     }
 }

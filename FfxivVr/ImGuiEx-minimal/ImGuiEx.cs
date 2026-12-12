@@ -153,7 +153,28 @@ public static unsafe partial class ImGuiEx
     }
     #endregion
 
-
+    private static Dictionary<string, float> InputWithRightButtonsAreaValues = [];
+    public static void InputWithRightButtonsArea(Action inputAction, Action rightAction) => InputWithRightButtonsArea(ECommons.GenericHelpers.GetCallStackID(), inputAction, rightAction);
+    /// <summary>
+    /// Convenient way to display stretched input with button or other elements on it's right side.
+    /// </summary>
+    /// <param name="id">Unique ID</param>
+    /// <param name="inputAction">A single element that accepts transformation by ImGui.SetNextItemWidth method</param>
+    /// <param name="rightAction">A line of elements on the right side. Can contain multiple elements but only one line.</param>
+    public static void InputWithRightButtonsArea(string id, Action inputAction, Action rightAction)
+    {
+        if (InputWithRightButtonsAreaValues.ContainsKey(id))
+        {
+            ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - InputWithRightButtonsAreaValues[id]);
+        }
+        inputAction();
+        ImGui.SameLine();
+        var cur1 = ImGui.GetCursorPosX();
+        rightAction();
+        ImGui.SameLine(0, 0);
+        InputWithRightButtonsAreaValues[id] = ImGui.GetCursorPosX() - cur1 + ImGui.GetStyle().ItemSpacing.X;
+        ImGui.Dummy(Vector2.Zero);
+    }
 
     #region InfoMarker
     ///<inheritdoc cref="ImGuiEx.InfoMarker(string, Vector4?, string, bool, bool)"/>

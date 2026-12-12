@@ -139,6 +139,7 @@ public class Configuration : IPluginConfiguration
     public bool EnablePresets { get; set; } = false;
     public List<ApplyRule> LastRule = [];
     public Profile CurrentProfile = new();
+    public List<Profile> Profiles = new();
     #endregion
 
     public uint? GetVRGameSetting(string id)

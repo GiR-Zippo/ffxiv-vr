@@ -13,10 +13,6 @@ public class Profile
     public List<PresetFolder> PresetsFolders = [];
     public List<Profile> Subprofiles = [];
     public HashSet<ulong> Characters = [];
-    public List<string> Pathes = [];
-    public List<string> CustomizePathes = [];
-    public List<string> MoodlesPathes = [];
-    public List<string> LociPathes = [];
 
     public IEnumerable<Preset> GetPresetsUnion(bool includeGlobal = true)
     {

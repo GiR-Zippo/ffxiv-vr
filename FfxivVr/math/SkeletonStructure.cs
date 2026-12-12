@@ -37,14 +37,6 @@ public unsafe class SkeletonStructure
             {
                 bonesByInternalIndex[parent].Children.Add(boneIndex);
             }
-            /*if (boneIndex != 0)
-            {
-                var parent = skeleton->ParentIndices[boneIndex];
-                if (parent >= 0 && parent < bonesByInternalIndex.Count)
-                {
-                    bonesByInternalIndex[parent].Children.Add(boneIndex);
-                }
-            }*/
             bonesByInternalIndex.Add(bone);
             bonesByType[name] = bone;
         }

@@ -2,6 +2,8 @@ using Dalamud.Bindings.ImGui;
 using ECommons;
 using ECommons.ExcelServices;
 using FfxivVr.config;
+using FfxivVR;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -17,6 +19,30 @@ public static class Utils
             [88, 99, 100, 89]
             ];
     }
+
+    public static bool BannerCombo(string id, string text, Action draw, Vector4? colBg = null)
+    {
+        if (colBg != null)
+        {
+            ImGui.PushStyleColor(ImGuiCol.FrameBg, colBg.Value);
+            ImGui.PushStyleColor(ImGuiCol.FrameBgActive, colBg.Value);
+            ImGui.PushStyleColor(ImGuiCol.FrameBgHovered, colBg.Value);
+        }
+
+        var ret = ImGui.BeginCombo($"##{id}", text, ImGuiComboFlags.HeightLarge);
+        if (ret)
+        {
+            if (colBg != null) ImGui.PopStyleColor(3);
+            draw();
+            ImGui.EndCombo();
+        }
+        else
+        {
+            if (colBg != null) ImGui.PopStyleColor(3);
+        }
+        return ret;
+    }
+
 
     public static Vector2 CellPadding => ImGui.GetStyle().CellPadding + new Vector2(0, 2);
 
@@ -41,6 +67,16 @@ public static class Utils
         foreach (var x in profile.PresetsFolders)
         {
             if (x.Presets.Any(z => z == preset)) return x;
+        }
+        return null;
+    }
+
+    public static Profile? GetProfileByCID(Configuration config, ulong CID)
+    {
+        if (CID == 0) return null;
+        if (config.Profiles.TryGetFirst(x => x.Characters.Contains(CID), out var profile))
+        {
+            return profile;
         }
         return null;
     }
