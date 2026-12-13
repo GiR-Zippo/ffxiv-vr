@@ -11,6 +11,7 @@ public unsafe class SkeletonStructure
     // https://docs.google.com/spreadsheets/d/1kIKvVsW3fOnVeTi9iZlBDqJo6GWVn6K6BCUIRldEjhw/edit?gid=489002051#gid=489002051
     private List<Bone> bonesByInternalIndex;
     private Dictionary<string, Bone> bonesByType;
+    public int BoneCount => bonesByInternalIndex.Count;
     public SkeletonStructure(hkaSkeleton* skeleton)
     {
         if (skeleton == null)

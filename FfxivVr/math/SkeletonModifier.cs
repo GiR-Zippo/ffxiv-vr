@@ -58,21 +58,29 @@ public unsafe class SkeletonModifier(
     }
 
     private Dictionary<string, SkeletonStructure> SkeletonStructures = new();
+    private readonly Dictionary<nint, SkeletonStructure> byPtr = new();
+
     public SkeletonStructure? GetSkeletonStructure(Skeleton* skeleton)
     {
         var havokSkeleton = GetHavokSkeleton(skeleton);
         if (havokSkeleton == null)
-        {
             return null;
-        }
+
+        // faster - no string
+        if (byPtr.TryGetValue((nint)havokSkeleton, out var cached) && cached.BoneCount == havokSkeleton->Bones.Length)
+            return cached;
+
         var key = skeleton->PartialSkeletons->SkeletonResourceHandle->FileName.ToString();
-        if (!SkeletonStructures.ContainsKey(key))
+        if (!SkeletonStructures.TryGetValue(key, out var structure))
         {
             // Test in Alexander - The Fist of the Son for the morph
             logger.Debug($"New skeleton {key} found with {havokSkeleton->Bones.Length} bones");
-            SkeletonStructures[key] = new SkeletonStructure(havokSkeleton);
+            structure = new SkeletonStructure(havokSkeleton);
+            SkeletonStructures[key] = structure;
         }
-        return SkeletonStructures[key];
+
+        byPtr[(nint)havokSkeleton] = structure;
+        return structure;
     }
 
     public hkaSkeleton* GetHavokSkeleton(Skeleton* skeleton)

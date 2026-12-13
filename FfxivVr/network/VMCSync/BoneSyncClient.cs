@@ -132,41 +132,33 @@ public unsafe partial class BoneSyncClient(Configuration configuration, GameStat
         {
             var pose = skel->PartialSkeletons[p].GetHavokPose(0);
             if (pose == null || pose->Skeleton == null)
-            {
                 continue;
-            }
+
             var hk = pose->Skeleton;
             var count = Math.Min(hk->Bones.Length, pose->ModelPose.Length);
+            var names = GetBoneNames(hk);
             for (var b = 0; b < count; b++)
             {
-                var name = hk->Bones[b].Name.String;
+                var name = names[b];
                 if (string.IsNullOrEmpty(name) || !seen.Add(name))
-                {
                     continue;
-                }
+
                 var tr = pose->AccessBoneModelSpace(b, hkaPose.PropagateOrNot.DontPropagate);
                 if (tr->Scale.X < 0.01f)
-                {
                     continue;
-                }
+
                 var q = Quaternion.Normalize(new Quaternion(tr->Rotation.X, tr->Rotation.Y, tr->Rotation.Z, tr->Rotation.W));
                 samples.Add(new Sample(name, q, new Vector3(tr->Translation.X, tr->Translation.Y, tr->Translation.Z)));
             }
         }
         if (samples.Count == 0)
-        {
             return;
-        }
 
         var isKey = forceKey || now - lastKey > KeyInterval || samples.Count != keyCount;
         if (!isKey)
-        {
             SendDelta(now, worldPos, contentId, mapId, world);
-        }
         else
-        {
             SendKey(now, worldPos, contentId, mapId, world);
-        }
     }
 
     private void SendDelta(double now, Vector3 worldPos, ulong contentId, uint mapId, uint world)

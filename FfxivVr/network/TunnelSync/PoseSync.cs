@@ -16,8 +16,7 @@ public unsafe class PoseSync(
     ITargetManager targetManager,
     GameState gameState,
     SyncSkeletonModifier syncSkeletonModifier,
-    PoseSyncClient client,
-    Debugging debugging
+    PoseSyncClient client
 )
 {
     private const double PoseIntervalSeconds = 1.0 / 30;

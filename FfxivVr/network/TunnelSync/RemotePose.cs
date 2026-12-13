@@ -13,7 +13,8 @@ public class RemotePose
     private const float SmoothingSeconds = 0.05f;
 
     private SyncedPose? target;
-    private SyncedPose? current;
+    private readonly SyncedPose current = new();
+    private bool hasCurrent;
     private double lastReceived = double.NegativeInfinity;
     private double? lastAdvanced;
     private uint lastSequence;
@@ -51,25 +52,22 @@ public class RemotePose
             : MathF.Max(0, weight - (dt / FadeOutSeconds));
         if (weight <= 0)
         {
-            current = null;
+            hasCurrent = false;
             return null;
         }
-        current = Smooth(current, target, current == null ? 1 : 1 - MathF.Exp(-dt / SmoothingSeconds));
+        Smooth(target, hasCurrent ? 1 - MathF.Exp(-dt / SmoothingSeconds) : 1);
+        hasCurrent = true;
         return (current, weight);
     }
 
-    private static SyncedPose Smooth(SyncedPose? from, SyncedPose to, float amount)
+    private void Smooth(SyncedPose to, float amount)
     {
-        var result = new SyncedPose
+        current.Regions = to.Regions;
+        current.Head = Slerp(hasCurrent ? current.Head : null, to.Head, amount);
+        for (int i = 0; i < current.Bones.Length; i++)
         {
-            Regions = to.Regions,
-            Head = Slerp(from?.Head, to.Head, amount),
-        };
-        for (int i = 0; i < result.Bones.Length; i++)
-        {
-            result.Bones[i] = Slerp(from?.Bones[i], to.Bones[i], amount);
+            current.Bones[i] = Slerp(hasCurrent ? current.Bones[i] : null, to.Bones[i], amount);
         }
-        return result;
     }
 
     private static Quaternion<float>? Slerp(Quaternion<float>? from, Quaternion<float>? to, float amount)

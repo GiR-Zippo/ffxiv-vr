@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 public unsafe class AppFactoryTests
 {
-    [Test, Timeout(10000)]
+    [Test, CancelAfter(10000)]
     public void CreateSession()
     {
         var pluginInterface = new Mock<IDalamudPluginInterface>();

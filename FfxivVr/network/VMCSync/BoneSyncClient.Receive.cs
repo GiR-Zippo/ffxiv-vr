@@ -27,6 +27,15 @@ public unsafe partial class BoneSyncClient
 
     private readonly ConcurrentDictionary<ulong, RemoteFrame> remoteFrames = new();
     private double lastPrune;
+    private static readonly Dictionary<nint, string[]> boneNames = new();
+
+    private static string[] GetBoneNames(hkaSkeleton* hk)
+    {
+        if (boneNames.TryGetValue((nint)hk, out var n) && n.Length == hk->Bones.Length) return n;
+        n = new string[hk->Bones.Length];
+        for (var i = 0; i < n.Length; i++) n[i] = hk->Bones[i].Name.String ?? "";
+        return boneNames[(nint)hk] = n;
+    }
 
     private static bool ReadExact(NetworkStream s, byte[] buffer, int count)
     {
@@ -308,10 +317,11 @@ public unsafe partial class BoneSyncClient
                 continue;
             }
             var hk = pose->Skeleton;
+            var names = GetBoneNames(hk);
             var count = Math.Min(hk->Bones.Length, pose->ModelPose.Length);
             for (var b = 0; b < count; b++)
             {
-                var name = hk->Bones[b].Name.String;
+                var name = names[b];
                 if (string.IsNullOrEmpty(name) || !frame.Bones.TryGetValue(name, out var sample))
                 {
                     continue;

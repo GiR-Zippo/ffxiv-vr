@@ -24,6 +24,7 @@ public unsafe class Renderer(
     DxDeviceContext dxDeviceContext)
 {
     private ID3D11DeviceContext* Context => dxDeviceContext.Context;
+    private bool cursorVisible;
 
     private IShaderResource GetSourceRenderTarget(Eye eye)
     {
@@ -244,7 +245,8 @@ public unsafe class Renderer(
         resources.SetCompositingBlendState(context);
         RenderUILayer(resources.UIRenderTarget.ShaderResourceView, modelViewProjection: matrix, deform: deformMatrix);
         RenderUILayer(resources.DalamudRenderTarget.ShaderResourceView, modelViewProjection: matrix, deform: deformMatrix);
-        RenderUILayer(resources.CursorRenderTarget.ShaderResourceView, modelViewProjection: matrix, deform: deformMatrix);
+        if (cursorVisible)
+            RenderUILayer(resources.CursorRenderTarget.ShaderResourceView, modelViewProjection: matrix, deform: deformMatrix);
     }
 
     private void RenderUITexture(int width, int height)
@@ -266,6 +268,7 @@ public unsafe class Renderer(
 
     private void RenderCursor(Vector2D<float> windowSize)
     {
+        cursorVisible = false;
         var context = Context;
         var target = resources.CursorRenderTarget.RenderTargetView;
         var color = new float[] { 0f, 0f, 0f, 0f };
@@ -275,6 +278,7 @@ public unsafe class Renderer(
         var maybeCursor = GameTextures.GetCursorTexture();
         if (maybeCursor is Cursor cursor && cursor.Visible)
         {
+            cursorVisible = true;
             var inputData = UIInputData.Instance();
             var mouseX = inputData->CursorInputs.PositionX;
             var mouseY = inputData->CursorInputs.PositionY;
