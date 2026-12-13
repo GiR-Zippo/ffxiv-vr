@@ -8,6 +8,7 @@ using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FfxivVr.network.TunnelSync;
 using FfxivVr.Ui;
 using FfxivVr.vr.Eyes;
+using FfxivVr.vr.VMC;
 using FfxivVr.vr.VR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -114,6 +115,7 @@ public unsafe class AppFactory
         builder.Services.AddSingleton<PoseSyncClient>();
         builder.Services.AddSingleton<SyncSkeletonModifier>();
         builder.Services.AddSingleton<InverseKinematics>();
+        builder.Services.AddSingleton<VmcBodyReceiver>();
 
         builder.Services.AddScoped(x => GetDevice());
         builder.Services.AddScoped(x => GetDeviceContext());
@@ -149,6 +151,7 @@ public unsafe class AppFactory
         builder.Services.AddScoped<FirstPersonManager>();
         builder.Services.AddScoped<HeadReference>();
         builder.Services.AddScoped<BoneSyncClient>();
+        builder.Services.AddScoped<VmcSkeletonModifier>();
         return builder.Build();
     }
 

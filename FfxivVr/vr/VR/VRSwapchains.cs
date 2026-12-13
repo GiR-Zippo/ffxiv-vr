@@ -12,7 +12,8 @@ public unsafe class VRSwapchains(
     XR xr,
     VRSystem system,
     Logger logger,
-    DxDevice device) : IDisposable
+    DxDevice device,
+    Configuration configuration) : IDisposable
 {
     private static List<Format> ColorFormats = new List<Format>() {
         Format.FormatR8G8B8A8UnormSrgb,
@@ -37,6 +38,15 @@ public unsafe class VRSwapchains(
         var colorFormat = formats.Where(f => ColorFormats.Contains((Format)f)).First();
         logger.Debug($"Selected color format {(Format)colorFormat}, available {string.Join(",", formats.Select(f => (Format)f))}");
         var depthFormat = formats.Where(f => DepthFormats.Contains((Format)f)).First();
+
+        var scale = Math.Clamp(configuration.RenderScale, 0.5f, 2f);
+        for (var i = 0; i < viewConfigurationViews.Count; i++)
+        {
+            var v = viewConfigurationViews[i];
+            v.RecommendedImageRectWidth = Math.Min((uint)(v.RecommendedImageRectWidth * scale) & ~1u, v.MaxImageRectWidth);
+            v.RecommendedImageRectHeight = Math.Min((uint)(v.RecommendedImageRectHeight * scale) & ~1u, v.MaxImageRectHeight);
+            viewConfigurationViews[i] = v;
+        }
 
         var width = viewConfigurationViews[0].RecommendedImageRectWidth;
         var height = viewConfigurationViews[0].RecommendedImageRectHeight;

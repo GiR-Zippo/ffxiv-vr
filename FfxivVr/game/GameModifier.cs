@@ -3,6 +3,7 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using FfxivVr.game.PresetSystem;
+using FfxivVr.vr.VMC;
 using FfxivVr.vr.VR;
 using Silk.NET.Maths;
 using System;
@@ -18,7 +19,9 @@ public unsafe class GameModifier(
     HandTrackingSkeletonModifier handTrackingSkeletonModifier,
     ControllerTrackingSkeletonModifier controllerTrackingSkeletonModifier,
     Configuration configuration,
-    FirstPersonManager firstPersonManager
+    FirstPersonManager firstPersonManager,
+    VmcBodyReceiver vmcReceiver,
+    VmcSkeletonModifier vmcSkeletonModifier
 )
 {
     public void HideHeadMesh()
@@ -168,6 +171,13 @@ public unsafe class GameModifier(
         else if (configuration.ControllerTracking && vrInputData.PalmPose.HasData())
         {
             controllerTrackingSkeletonModifier.Apply(pose, structure, skeletonRotation, head, vrInputData.PalmPose, handOrigin);
+        }
+        var controllers = (configuration.HandTracking && vrInputData.HandPose.HasData()) || (configuration.ControllerTracking && vrInputData.PalmPose.HasData());
+        if (configuration.VmcBody && !(configuration.BodyTracking && vrInputData.BodyJoints != null))
+        {
+            // beim Laufen und Reiten behält das Spiel die Beinanimation
+            var legs = !Conditions.Instance()->Mounted && !FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMap.Instance()->IsPlayerMoving;
+            vmcSkeletonModifier.Apply(pose, structure, vmcReceiver.CurrentSnapshot, !controllers, legs);
         }
     }
 

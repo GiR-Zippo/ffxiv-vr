@@ -7,7 +7,7 @@ struct VertexShaderOutput
 cbuffer PixelShaderConstants
 {
     int mode;
-    float gamma, padding1, padding2;
+    float gamma, sharpness, padding2;
     float4 constantColor;
     float2 uvScale;
     float2 uvOffset;
@@ -22,7 +22,20 @@ float4 main(VertexShaderOutput vertexShaderOutput) : SV_TARGET
     float2 texCoord = vertexShaderOutput.texcoord * uvScale + uvOffset;
     if (mode == 0)
     {
-        color = tex.Sample(tex_sampler, texCoord) * constantColor;
+        float4 c = tex.Sample(tex_sampler, texCoord);
+        if (sharpness > 0)
+        {
+            float3 n = tex.Sample(tex_sampler, texCoord, int2(0, -1)).rgb;
+            float3 s = tex.Sample(tex_sampler, texCoord, int2(0, 1)).rgb;
+            float3 w = tex.Sample(tex_sampler, texCoord, int2(-1, 0)).rgb;
+            float3 e = tex.Sample(tex_sampler, texCoord, int2(1, 0)).rgb;
+            float3 mn = min(c.rgb, min(min(n, s), min(w, e)));
+            float3 mx = max(c.rgb, max(max(n, s), max(w, e)));
+            float3 amp = sqrt(saturate(min(mn, 1 - mx) / max(mx, 0.0001)));
+            float3 k = -amp * lerp(0.125, 0.2, sharpness);
+            c.rgb = saturate((c.rgb + (n + s + w + e) * k) / (1 + 4 * k));
+        }
+        color = c * constantColor;
     }
     else if (mode == 1) // Draw circle
     {

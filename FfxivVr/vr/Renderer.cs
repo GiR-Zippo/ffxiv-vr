@@ -41,7 +41,8 @@ public unsafe class Renderer(
         resources.SetPixelShaderConstants(Context, new PixelShaderConstants(
             mode: ShaderMode.Texture,
             gamma: configuration.Gamma,
-            color: new Vector4D<float>(1 - fade.W, 1 - fade.W, 1 - fade.W, 1)));
+            color: new Vector4D<float>(1 - fade.W, 1 - fade.W, 1 - fade.W, 1),
+            sharpness: configuration.Sharpness));
         resources.SetSampler(Context, shaderResourceView);
         resources.DrawSquare(Context);
         if (fade.X > 0 || fade.Y > 0 || fade.Z > 0)

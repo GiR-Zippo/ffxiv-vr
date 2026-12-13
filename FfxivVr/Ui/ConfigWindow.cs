@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using FfxivVr.network.TunnelSync;
+using FfxivVr.vr.VMC;
 using FfxivVr.vr.VR;
 using FfxivVR;
 using System;
@@ -18,6 +19,7 @@ public class ConfigWindow : Window
     private readonly VRStartStop vrStartStop;
     private readonly GameConfigManager gameConfigManager;
     private readonly PoseSync poseSync;
+    private readonly VmcBodyReceiver _vmcrecv;
     private string _selectedTab = "General";
     private readonly Dictionary<string, Action> _tabDrawers;
 
@@ -26,7 +28,8 @@ public class ConfigWindow : Window
         VRLifecycle vrLifecycle,
         VRStartStop vrStartStop,
         GameConfigManager gameConfigManager,
-        PoseSync poseSync
+        PoseSync poseSync,
+        VmcBodyReceiver vmcrecv
         ) : base("FFXIV VR Settings")
     {
         //Flags = ImGuiWindowFlags.NoCollapse;
@@ -38,6 +41,8 @@ public class ConfigWindow : Window
         this.vrStartStop = vrStartStop;
         this.gameConfigManager = gameConfigManager;
         this.poseSync = poseSync;
+        this._vmcrecv = vmcrecv;
+
         _tabDrawers = new Dictionary<string, Action>
         {
             ["◆ General"] = GeneralTab,
@@ -103,6 +108,7 @@ public class ConfigWindow : Window
         Checkbox("Recenter Camera on View Change", ref config.RecenterOnViewChange, "Recenters the camera when switching between first and third person.");
         Checkbox("Disable cutscene black bars", ref config.DisableCutsceneLetterbox);
         ComboDropdown("Switch View Mode when Entering Combat", ["Disabled", "First Person", "Third Person"], ref config.AutoCombatViewMode);
+        Slider("Render-Skalierung (VR neu starten)", ref config.RenderScale, 1.0f, 0.5f, 2f);
         Slider("World Scale", ref config.WorldScale);
         Slider("Gamma", ref config.Gamma, defaultValue: 2.2f);
     }
@@ -167,6 +173,15 @@ public class ConfigWindow : Window
 
     private void VMCTab()
     {
+        Checkbox("VMC-Körper", ref config.VmcBody, "Füllt fehlende Bones per VMC.");
+        if (ImGui.Button("Start VMC Receive"))
+        {
+            _vmcrecv.Start();
+        }
+        /*if (ImGui.Button("Stop VMC Receive"))
+        {
+            _vmcrecv.Dispose();
+        }*/
         /*Checkbox("Enable head rotation", ref config.EnableVmcHead, "Master switch for head rotation, visible head and VMC style first person.");
         Checkbox("Head follows HMD", ref config.HeadFollowsHmd, "Rotates the head bone with the headset, in every first person style.");
         Checkbox("Show head", ref config.ShowHeadInFirstPerson, "Keeps the head visible in first person, in every first person style.");
@@ -452,6 +467,8 @@ public class ConfigWindow : Window
 
     private void AdvancedTab()
     {
+        if (ImGui.SliderFloat("Schärfe", ref config.Sharpness, 0f, 1f))
+            config.Save();
         Checkbox("Disable shader mod check", ref config.DisableShaderModCheck, "Disable the check for ReShade/GShade dlls (Requires Game Restart).");
         Checkbox("Disable VR controllers", ref config.DisableVRControllers, "Completely disables VR controller input. Can workaround controller-related errors.");
         Checkbox("Use alternative frame prediction", ref config.AltFramePrediction, "Enable on linux to workaround errors with ConvertWin32PerformanceCounterToTime.");

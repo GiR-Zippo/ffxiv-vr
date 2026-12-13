@@ -12,6 +12,7 @@ public class Configuration : IPluginConfiguration
 {
     public int Version { get; set; } = 0;
 
+    public float RenderScale = 1.0f;
     public float WorldScale = 1.0f;
     public float UIDistance = 1.0f;
     public float Gamma = 2.2f;
@@ -85,32 +86,11 @@ public class Configuration : IPluginConfiguration
     public bool DisableVRControllers = false;
     public bool AltFramePrediction = false;
     public bool UseSinglePassRender = false;
-
+    public float Sharpness = 0.5f;   // 0 = aus, 1 = maximal
     public bool EnableDebug = false;
 
     #region VMC Head
-    /*public enum FirstPersonStyle
-    {
-        Default = 0,
-        Vmc = 1,
-    }
-
-    [NonSerialized] public bool EnableVmcHead = false;
-    [NonSerialized] public int FirstPersonStyleMode = (int)VMCPreset.FirstPersonStyle.Default;
-    [NonSerialized] public bool HeadFollowsHmd = false;
-    [NonSerialized] public bool ShowHeadInFirstPerson = false;
-    [NonSerialized] public bool BodyLean = false;
-
-    [NonSerialized] public bool LimitHeadCamera = true;
-    [NonSerialized] public float HeadBackLimit = 0.1f;
-
-    [NonSerialized] public float VmcSideOffset = 0f;
-    [NonSerialized] public float VmcUpOffset = 0.1f;
-    [NonSerialized] public float VmcForwardOffset = 0.12f;
-    [NonSerialized] public float VmcBodyYawLimit = 60f;
-    [NonSerialized] public float LeanTorsoLength = 0.45f;
-    [NonSerialized] public float LeanAmount = 1f;*/
-
+    public bool VmcBody = false;
     public float[]? NeckFix = null;
 
     [NonSerialized] public bool CalibrateNeck = false;
